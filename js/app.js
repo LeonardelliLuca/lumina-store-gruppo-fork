@@ -1,5 +1,5 @@
-// --- DATABASE PRODOTTI ---
-const PRODUCTS = [
+// --- DATABASE LEGACY (non usato) ---
+const LEGACY_PRODUCTS = [
   {
     id: 'arco-zero',
     name: 'Arco Zero',
@@ -98,6 +98,7 @@ function saveCart(cartData) {
 }
 
 // --- STATO APPLICAZIONE ---
+let PRODUCTS = [];
 let cart = loadCart();
 let appliedPromo = null; // Oggetto { code: 'BENVENUTO10', discountRate: 0.10 } se attivo
 let currentCategory = 'Tutte';
@@ -119,7 +120,7 @@ function getCartQty(productId) {
 
 function setCartQty(productId, newQty) {
   const product = PRODUCTS.find(p => p.id === productId);
-  if (!product) return;
+  if (!product || product.available === false) return;
 
   if (newQty <= 0) {
     cart = cart.filter(i => i.id !== productId);
@@ -231,13 +232,19 @@ function applyPromoCode(rawCode, openDrawerAfter = false) {
 // --- RENDER CARD PRODOTTO ---
 function createProductCardHTML(product, badgeHTML = '') {
   const qty = getCartQty(product.id);
-  const actionControl = qty > 0
-    ? `<div class="qty-stepper" data-id="${product.id}">
-         <button type="button" class="qty-btn" data-action="dec" data-id="${product.id}" aria-label="Riduci quantità">−</button>
-         <span class="qty-val">${qty}</span>
-         <button type="button" class="qty-btn" data-action="inc" data-id="${product.id}" aria-label="Aumenta quantità">+</button>
-       </div>`
-    : `<button type="button" class="btn-add-circle" data-add-id="${product.id}" aria-label="Aggiungi ${product.name} al carrello">+</button>`;
+  const actionControl = !product.available
+    ? `<button type="button" class="btn-add-circle" disabled aria-label="${product.name} non disponibile">−</button>`
+    : qty > 0
+      ? `<div class="qty-stepper" data-id="${product.id}">
+           <button type="button" class="qty-btn" data-action="dec" data-id="${product.id}" aria-label="Riduci quantità">−</button>
+           <span class="qty-val">${qty}</span>
+           <button type="button" class="qty-btn" data-action="inc" data-id="${product.id}" aria-label="Aumenta quantità">+</button>
+         </div>`
+      : `<button type="button" class="btn-add-circle" data-add-id="${product.id}" aria-label="Aggiungi ${product.name} al carrello">+</button>`;
+
+  const stockHTML = product.available
+    ? '<span class="stock"><span class="dot-green"></span> Disponibile</span>'
+    : '<span class="stock unavailable"><span class="dot-red"></span> Non disponibile</span>';
 
   return `
     <article class="product-card" data-modal-open="${product.id}">
@@ -252,7 +259,7 @@ function createProductCardHTML(product, badgeHTML = '') {
         <div class="card-footer">
           <div class="price-stock">
             <span class="price">${formatPrice(product.price)}</span>
-            <span class="stock"><span class="dot-green"></span> Disponibile</span>
+            ${stockHTML}
           </div>
           ${actionControl}
         </div>
@@ -308,9 +315,9 @@ function renderCatalog() {
 
 // --- RENDER RISULTATI CONSULENTE AI ---
 let currentAiRecommendations = [
-  { id: 'arco-zero', match: 'Scelta Migliore • 98%', best: true },
-  { id: 'snodo-pro', match: '89% Affinità', best: false },
-  { id: 'clip-mag', match: '81% Affinità', best: false }
+  { id: 'lum-01', match: 'Scelta Migliore • 98%', best: true },
+  { id: 'lum-12', match: '89% Affinità', best: false },
+  { id: 'lum-04', match: '81% Affinità', best: false }
 ];
 
 function renderAiRecommendations() {
@@ -321,7 +328,13 @@ function renderAiRecommendations() {
     const badge = rec.best
       ? `<span class="best-choice-badge">${rec.match}</span>`
       : `<span class="match-pill">${rec.match}</span>`;
-    return createProductCardHTML(product, badge);
+    const reason = rec.reason
+      ? `<p class="card-desc ai-card-reason"><strong>Perché è adatta:</strong> ${escapeHtml(rec.reason)}</p>`
+      : '';
+    return createProductCardHTML(product, badge).replace(
+      '<div class="card-footer">',
+      `${reason}<div class="card-footer">`
+    );
   }).join('');
 }
 
@@ -428,6 +441,39 @@ function renderCart() {
   document.getElementById('cart-subtotal').textContent = formatPrice(subtotal);
   document.getElementById('cart-shipping').textContent = shippingCost === 0 ? 'Gratuita' : '€4.90 (Gratis da €50)';
   document.getElementById('cart-total').textContent = formatPrice(finalTotal);
+}
+
+async function loadCatalog() {
+  const response = await fetch('dataSet/catalogoLumina.json', { cache: 'no-store' });
+  if (!response.ok) throw new Error(`Catalogo non disponibile (HTTP ${response.status})`);
+
+  const catalogo = await response.json();
+  if (!Array.isArray(catalogo)) throw new Error('Formato catalogo non valido');
+
+  if (window.LuminaAI?.impostaCatalogo) {
+    window.LuminaAI.impostaCatalogo(catalogo);
+  }
+
+  PRODUCTS = catalogo.map((p, index) => ({
+    id: p.id,
+    name: p.nome,
+    category: p.categoria === 'Scrivania & Monitor' ? 'Scrivania' : p.categoria,
+    price: p.prezzo,
+    available: p.disponibile,
+    shortDesc: p.descrizione.length > 115 ? p.descrizione.slice(0, 112).trim() + '...' : p.descrizione,
+    fullDesc: p.descrizione,
+    specs: [
+      `Temperature disponibili: ${p.varianti?.temperaturaLuce?.join(', ') || 'Standard'}`,
+      `Finiture: ${p.varianti?.finituraScocca?.join(', ') || 'Standard'}`
+    ],
+    image: resolveCatalogImage(p, index)
+  }));
+}
+
+function resolveCatalogImage(p, index) {
+  if (typeof p.immagine === 'string' && p.immagine.startsWith('http')) return p.immagine;
+  const number = String(index + 1).padStart(2, '0');
+  return `dataSet/img/Prodotto${number}.jpeg`;
 }
 
 function refreshAllUI() {
@@ -624,40 +670,39 @@ document.querySelectorAll('.chip').forEach(chip => {
   });
 });
 
-function showAiAdvice() {
+async function showAiAdvice() {
   const query = promptInput.value.trim();
-  if (query === '') {
+  if (!query) {
     promptInput.focus();
     return;
   }
 
-  const lower = query.toLowerCase();
-  if (lower.includes('gaming') || lower.includes('viola') || lower.includes('rgb')) {
-    aiAdviceText.textContent = 'Per una postazione gaming immersiva senza affaticare gli occhi al buio, abbina una retroilluminazione RGB dietro il monitor (bias lighting) a pannelli modulari a parete e una barra asimmetrica per la tastiera.';
-    currentAiRecommendations = [
-      { id: 'flux-strip', match: 'Scelta Migliore • 97%', best: true },
-      { id: 'hexa-panel', match: '92% Affinità', best: false },
-      { id: 'arco-zero', match: '84% Affinità', best: false }
-    ];
-  } else if (lower.includes('relax') || lower.includes('salotto') || lower.includes('calda')) {
-    aiAdviceText.textContent = 'Per un\'atmosfera rilassante in salotto evita le luci dirette dall\'alto: scegli sorgenti calde intorno ai 2700K con diffusione morbida sulle pareti per favorire il riposo visivo serale.';
-    currentAiRecommendations = [
-      { id: 'tramonto-90', match: 'Scelta Migliore • 96%', best: true },
-      { id: 'sfera-touch', match: '91% Affinità', best: false },
-      { id: 'velaria', match: '86% Affinità', best: false }
-    ];
-  } else {
-    aiAdviceText.textContent = 'Per lunghe sessioni allo schermo serve una luce indiretta, mai in controluce: una barra LED asimmetrica illumina solo la scrivania eliminando i riflessi, e a 5000K riduce sensibilmente l\'affaticamento visivo.';
-    currentAiRecommendations = [
-      { id: 'arco-zero', match: 'Scelta Migliore • 98%', best: true },
-      { id: 'snodo-pro', match: '89% Affinità', best: false },
-      { id: 'clip-mag', match: '81% Affinità', best: false }
-    ];
-  }
-
-  renderAiRecommendations();
+  aiSubmitBtn.disabled = true;
+  aiSubmitBtn.innerHTML = '<span>✦</span> Analizzo...';
+  aiAdviceText.textContent = 'Lumina AI sta confrontando la tua richiesta con il catalogo disponibile...';
   aiResultsSection.classList.remove('hidden');
-  aiResultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  try {
+    if (!window.LuminaAI) throw new Error('Modulo Lumina AI non caricato.');
+
+    const risultato = await window.LuminaAI.chiediClassifica(query);
+    aiAdviceText.textContent = risultato.consiglioGenerale;
+    currentAiRecommendations = risultato.top3.map((item, indice) => ({
+      id: item.lampada.id,
+      match: indice === 0 ? `Scelta Migliore • ${item.affinita}%` : `${item.affinita}% Affinità`,
+      best: indice === 0,
+      reason: item.motivo
+    }));
+
+    renderAiRecommendations();
+    aiResultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (error) {
+    aiAdviceText.textContent = `Non è stato possibile ottenere la consulenza: ${error.message}`;
+    document.getElementById('ai-results-grid').innerHTML = '';
+  } finally {
+    aiSubmitBtn.disabled = false;
+    aiSubmitBtn.innerHTML = '<span>✦</span> Chiedi a Lumina';
+  }
 }
 
 aiSubmitBtn.addEventListener('click', showAiAdvice);
@@ -700,9 +745,24 @@ window.addEventListener('touchmove', (e) => {
 window.addEventListener('touchend', () => { isDragging = false; });
 
 // --- INIZIALIZZAZIONE PAGINA + RIPRISTINO EVENTUALE CODICE BENVENUTO10 ---
-refreshAllUI();
+loadCatalog().then(() => {
+  refreshAllUI();
+}).catch(err => {
+  document.getElementById('catalogo').innerHTML = `
+    <div class="catalog-empty">
+      <h3>Errore caricamento catalogo</h3>
+      <p>${err.message}</p>
+    </div>
+  `;
+});
 
 const pendingPromo = LuminaAuth.consumePendingPromo();
 if (pendingPromo && LuminaAuth.canUseWelcomeDiscount() && cart.length > 0) {
   applyPromoCode(pendingPromo, true);
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+  })[character]);
 }
