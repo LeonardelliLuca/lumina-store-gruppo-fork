@@ -122,3 +122,28 @@ const LuminaAuth = (() => {
     localStorage.removeItem(PENDING_PROMO_KEY);
   }
 
+
+  async function login({ email, password }) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return { ok: false, error: 'Compila sia email che password.' };
+    }
+
+    const users = getUsers();
+    const passwordHash = await hashPassword(password);
+    const matchedUser = users.find(
+      u => u.email === cleanEmail && u.passwordHash === passwordHash
+    );
+
+    if (!matchedUser) {
+      return { ok: false, error: 'Email o password non corretti.' };
+    }
+
+    setCurrentUser(matchedUser);
+    return { ok: true, user: matchedUser };
+  }
+
+  function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(PENDING_PROMO_KEY);
+  }
