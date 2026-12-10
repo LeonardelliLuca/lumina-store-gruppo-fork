@@ -1143,4 +1143,58 @@ body {
   padding: 0.14rem 0.45rem;
   border-radius: 999px;
 }
+
+.nav-user-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.35rem 0.45rem 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+.nav-user-greeting {
+  font-size: 0.84rem;
+  color: #D6D0C4;
+  white-space: nowrap;
+}
+
+.nav-user-greeting strong {
+  color: #F5F2EB;
+}
+
+.nav-discount-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: #F5B942;
+  background: rgba(245, 185, 66, 0.14);
+  border: 1px solid rgba(245, 185, 66, 0.35);
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.nav-discount-pill.used {
+  color: #9A9386;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-logout-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #B8B1A4;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-logout-btn:hover {
+  color: #F5F2EB;
+  border-color: rgba(255, 255, 255, 0.3);
+}
 }
