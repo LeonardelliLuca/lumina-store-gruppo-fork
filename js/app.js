@@ -82,8 +82,24 @@ const PRODUCTS = [
   }
 ];
 
+// --- PERSISTENZA CARRELLO ---
+const CART_STORAGE_KEY = 'lumina_cart';
+
+function loadCart() {
+  try {
+    return JSON.parse(localStorage.getItem(CART_STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCart(cartData) {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartData));
+}
+
 // --- STATO APPLICAZIONE ---
-let cart = [];
+let cart = loadCart();
+let appliedPromo = null; // Oggetto { code: 'BENVENUTO10', discountRate: 0.10 } se attivo
 let currentCategory = 'Tutte';
 let currentSort = 'default';
 let currentSearch = '';
@@ -115,6 +131,7 @@ function setCartQty(productId, newQty) {
       cart.push({ id: productId, qty: newQty });
     }
   }
+  saveCart(cart);
   refreshAllUI();
 }
 
@@ -133,6 +150,82 @@ function showToast(message) {
   toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+// --- NAVBAR UTENTE LOGGATO / OSPITE ---
+function renderNavbarAuth() {
+  const container = document.getElementById('nav-auth-area');
+  if (!container) return;
+
+  const user = LuminaAuth.getCurrentUser();
+  if (!user) {
+    container.innerHTML = `
+      <a href="login.html" class="nav-login-btn" title="Registrati o accedi per il 10% di sconto">
+        <span class="nav-promo-hint">-10%</span>
+        <span>Accedi</span>
+      </a>
+    `;
+    return;
+  }
+
+  const eligible = LuminaAuth.canUseWelcomeDiscount(user);
+  const statusPill = eligible
+    ? `<span class="nav-discount-pill" title="Inserisci BENVENUTO10 al tuo primo ordine">✦ BENVENUTO10 (-10%)</span>`
+    : `<span class="nav-discount-pill used">1° Ordine completato</span>`;
+
+  container.innerHTML = `
+    <div class="nav-user-box">
+      <span class="nav-user-greeting">Ciao, <strong>${user.name.split(' ')[0]}</strong></span>
+      ${statusPill}
+      <button type="button" id="nav-logout-btn" class="nav-logout-btn">Esci</button>
+    </div>
+  `;
+
+  document.getElementById('nav-logout-btn').addEventListener('click', () => {
+    LuminaAuth.logout();
+    appliedPromo = null;
+    const promoInput = document.getElementById('promo-code-input');
+    const promoFeedback = document.getElementById('promo-feedback');
+    if (promoInput) promoInput.value = '';
+    if (promoFeedback) promoFeedback.classList.add('hidden');
+    refreshAllUI();
+    showToast('Disconnessione effettuata');
+  });
+}
+
+// --- GESTIONE CODICE SCONTO BENVENUTO10 ---
+function applyPromoCode(rawCode, openDrawerAfter = false) {
+  const promoInput = document.getElementById('promo-code-input');
+  const promoFeedback = document.getElementById('promo-feedback');
+  const result = LuminaAuth.validatePromoCode(rawCode);
+
+  promoFeedback.classList.remove('hidden', 'error', 'success');
+
+  if (!result.ok) {
+    appliedPromo = null;
+    promoFeedback.classList.add('error');
+
+    if (result.reason === 'unauthenticated') {
+      LuminaAuth.setPendingPromo('BENVENUTO10');
+      promoFeedback.innerHTML = `${result.message} <a href="login.html" class="promo-inline-link">Vai a Registrati / Accedi →</a>`;
+    } else {
+      promoFeedback.textContent = result.message;
+    }
+    renderCart();
+    return false;
+  }
+
+  appliedPromo = {
+    code: result.code,
+    discountRate: result.discountRate
+  };
+  if (promoInput) promoInput.value = result.code;
+  promoFeedback.classList.add('success');
+  promoFeedback.textContent = result.message;
+
+  renderCart();
+  if (openDrawerAfter) openCart();
+  return true;
 }
 
 // --- RENDER CARD PRODOTTO ---
@@ -232,7 +325,7 @@ function renderAiRecommendations() {
   }).join('');
 }
 
-// --- RENDER CARRELLO LATERALE & BADGE ---
+// --- RENDER CARRELLO LATERALE, CODICE SCONTO & TOTALI ---
 function renderCart() {
   const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
   document.getElementById('cart-badge').textContent = totalItems;
@@ -277,11 +370,68 @@ function renderCart() {
     `;
   }).join('');
 
-  document.getElementById('cart-total').textContent = formatPrice(subtotal);
-  document.getElementById('cart-shipping').textContent = subtotal >= 50 ? 'Gratuita' : '€4.90 (Gratis da €50)';
+  // Verifica che eventuale promo attiva sia ancora valida per l'utente corrente
+  const user = LuminaAuth.getCurrentUser();
+  if (appliedPromo && (!user || !LuminaAuth.canUseWelcomeDiscount(user))) {
+    appliedPromo = null;
+  }
+
+  // Banner informativo idoneità sconto primo ordine
+  const banner = document.getElementById('promo-eligibility-banner');
+  if (!user) {
+    banner.innerHTML = `
+      <span>✦ Nuovo cliente? <a href="login.html" class="promo-inline-link">Registrati o accedi</a> per attivare il codice <strong>BENVENUTO10</strong> (-10% sulla prima spesa).</span>
+    `;
+  } else if (LuminaAuth.canUseWelcomeDiscount(user)) {
+    if (!appliedPromo) {
+      banner.innerHTML = `
+        <span>✦ Hai diritto al <strong>10% di sconto</strong> sul primo ordine!</span>
+        <button type="button" id="quick-apply-benvenuto" class="quick-promo-btn">Usa BENVENUTO10</button>
+      `;
+      document.getElementById('quick-apply-benvenuto').addEventListener('click', () => {
+        applyPromoCode('BENVENUTO10');
+      });
+    } else {
+      banner.innerHTML = `
+        <span>✓ Sconto primo ordine <strong>BENVENUTO10</strong> attivo per ${user.name.split(' ')[0]}.</span>
+        <button type="button" id="remove-promo-btn" class="quick-promo-btn remove">Rimuovi</button>
+      `;
+      document.getElementById('remove-promo-btn').addEventListener('click', () => {
+        appliedPromo = null;
+        document.getElementById('promo-code-input').value = '';
+        document.getElementById('promo-feedback').classList.add('hidden');
+        renderCart();
+      });
+    }
+  } else {
+    banner.innerHTML = `
+      <span>✓ Codice <strong>BENVENUTO10</strong> già riscattato sulla tua prima spesa.</span>
+    `;
+  }
+
+  // Calcolo subtotale, sconto 10%, spedizione e totale finale
+  const discountRow = document.getElementById('cart-discount-row');
+  let discountAmount = 0;
+
+  if (appliedPromo) {
+    discountAmount = +(subtotal * appliedPromo.discountRate).toFixed(2);
+    discountRow.classList.remove('hidden');
+    document.getElementById('cart-discount-amount').textContent = '-' + formatPrice(discountAmount);
+  } else {
+    discountRow.classList.add('hidden');
+  }
+
+  const netSubtotal = +(subtotal - discountAmount).toFixed(2);
+  const shippingCost = netSubtotal >= 50 ? 0 : 4.90;
+  const finalTotal = +(netSubtotal + shippingCost).toFixed(2);
+
+  document.getElementById('cart-subtotal').textContent = formatPrice(subtotal);
+  document.getElementById('cart-shipping').textContent = shippingCost === 0 ? 'Gratuita' : '€4.90 (Gratis da €50)';
+  document.getElementById('cart-total').textContent = formatPrice(finalTotal);
 }
 
 function refreshAllUI() {
+  renderNavbarAuth();
   renderCatalog();
   renderAiRecommendations();
   renderCart();
@@ -375,7 +525,7 @@ document.querySelectorAll('.sim-btn').forEach(btn => {
   });
 });
 
-// --- APERTURA / CHIUSURA CARRELLO ---
+// --- APERTURA / CHIUSURA CARRELLO & CHECKOUT ---
 const cartBackdrop = document.getElementById('cart-backdrop');
 function openCart() { cartBackdrop.classList.remove('hidden'); }
 function closeCart() { cartBackdrop.classList.add('hidden'); }
@@ -385,21 +535,52 @@ document.getElementById('toast-open-cart').addEventListener('click', openCart);
 document.getElementById('cart-close-btn').addEventListener('click', closeCart);
 cartBackdrop.addEventListener('click', (e) => { if (e.target === cartBackdrop) closeCart(); });
 
+// Applicazione manuale codice promo nel carrello
+const promoInput = document.getElementById('promo-code-input');
+document.getElementById('promo-apply-btn').addEventListener('click', () => {
+  applyPromoCode(promoInput.value);
+});
+promoInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    applyPromoCode(promoInput.value);
+  }
+});
+
 document.getElementById('cart-clear-btn').addEventListener('click', () => {
   cart = [];
+  saveCart(cart);
   refreshAllUI();
 });
 
 document.getElementById('cart-checkout-btn').addEventListener('click', () => {
   const container = document.getElementById('cart-items-container');
-  document.getElementById('cart-footer').classList.add('hidden');
+  const usedDiscountNow = Boolean(appliedPromo);
+  const currentUser = LuminaAuth.getCurrentUser();
+
+  // Se l'utente è loggato, registra la prima spesa completata così BENVENUTO10 non è più riutilizzabile
+  if (currentUser) {
+    LuminaAuth.markFirstOrderCompleted();
+  }
+
   cart = [];
+  saveCart(cart);
+  appliedPromo = null;
+  promoInput.value = '';
+  document.getElementById('promo-feedback').classList.add('hidden');
+  document.getElementById('cart-footer').classList.add('hidden');
+
   refreshAllUI();
+
+  const extraNote = usedDiscountNow
+    ? 'Hai risparmiato il 10% con il codice BENVENUTO10 sulla tua prima spesa!'
+    : 'Grazie per aver scelto Lumina. Riceverai a breve i dettagli della spedizione.';
+
   container.innerHTML = `
     <div class="cart-empty-state">
       <div class="order-success-icon">✓</div>
       <h3 class="order-success-title">Ordine confermato!</h3>
-      <p>Grazie per aver scelto Lumina. Riceverai a breve i dettagli della spedizione.</p>
+      <p>${extraNote}</p>
     </div>
   `;
 });
@@ -518,5 +699,10 @@ window.addEventListener('touchmove', (e) => {
 }, { passive: true });
 window.addEventListener('touchend', () => { isDragging = false; });
 
-// --- INIZIALIZZAZIONE PAGINA ---
+// --- INIZIALIZZAZIONE PAGINA + RIPRISTINO EVENTUALE CODICE BENVENUTO10 ---
 refreshAllUI();
+
+const pendingPromo = LuminaAuth.consumePendingPromo();
+if (pendingPromo && LuminaAuth.canUseWelcomeDiscount() && cart.length > 0) {
+  applyPromoCode(pendingPromo, true);
+}
