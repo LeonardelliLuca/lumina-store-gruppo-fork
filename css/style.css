@@ -1332,4 +1332,69 @@ body {
   justify-content: center;
   padding: 2rem 1.25rem 3rem;
 }
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: #181512;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.auth-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0.65rem 0 0.5rem;
+  color: #F5F2EB;
+}
+
+.auth-subtitle {
+  font-size: 0.92rem;
+  color: #A69F92;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+.promo-highlight-box {
+  background: rgba(245, 185, 66, 0.08);
+  border: 1px solid rgba(245, 185, 66, 0.32);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.promo-highlight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.promo-badge-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #F5B942;
+}
+
+.promo-code-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #110F0D;
+  background: #F5B942;
+  padding: 0.18rem 0.6rem;
+  border-radius: 8px;
+}
+
+.promo-highlight-box p {
+  font-size: 0.83rem;
+  color: #E6E0D4;
+  line-height: 1.45;
+  margin: 0;
+}
 }
