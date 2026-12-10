@@ -147,3 +147,42 @@ const LuminaAuth = (() => {
     localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(PENDING_PROMO_KEY);
   }
+
+
+  function canUseWelcomeDiscount(user = getCurrentUser()) {
+    if (!user) return false;
+    return !user.hasUsedDiscount && (user.ordersCount || 0) === 0;
+  }
+
+  function validatePromoCode(rawCode) {
+    const code = (rawCode || '').trim().toUpperCase();
+    const user = getCurrentUser();
+
+    if (!code) {
+      return { ok: false, reason: 'empty', message: 'Inserisci il codice sconto BENVENUTO10.' };
+    }
+    if (code !== VALID_PROMO_CODE) {
+      return { ok: false, reason: 'invalid', message: `Il codice "${code}" non è valido.` };
+    }
+    if (!user) {
+      return {
+        ok: false,
+        reason: 'unauthenticated',
+        message: 'Devi registrarti o accedere per usare BENVENUTO10 sul tuo primo ordine.'
+      };
+    }
+    if (!canUseWelcomeDiscount(user)) {
+      return {
+        ok: false,
+        reason: 'already_used',
+        message: 'Hai già effettuato la tua prima spesa: BENVENUTO10 è valido solo sul primo ordine.'
+      };
+    }
+
+    return {
+      ok: true,
+      code: VALID_PROMO_CODE,
+      discountRate: 0.10,
+      message: 'Codice BENVENUTO10 applicato: -10% sul tuo primo ordine!'
+    };
+  }
