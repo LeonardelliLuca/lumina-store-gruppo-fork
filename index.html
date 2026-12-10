@@ -219,8 +219,8 @@
 
   <!-- SCRIPT INTERAZIONI -->
   <script>
-    // --- DATABASE PRODOTTI ---
-    const PRODUCTS = [
+    // --- DATABASE PRODOTTI (legacy, sostituito dal catalogo JSON) ---
+    const LEGACY_PRODUCTS = [
       {
         id: 'arco-zero',
         name: 'Arco Zero',
@@ -304,13 +304,30 @@
     ];
 
     // --- STATO APPLICAZIONE ---
-    let cart = [];
-    let currentCategory = 'Tutte';
-    let currentSort = 'default';
-    let currentSearch = '';
-    let activeModalProduct = null;
-    let modalSelectedQty = 1;
-    let toastTimer = null;
+    let PRODUCTS = [];
+
+    async function loadCatalog() {
+      const response = await fetch('dataSet/catalogoLumina.json');
+      if (!response.ok) throw new Error(`Catalogo non disponibile (HTTP ${response.status})`);
+
+      const catalogo = await response.json();
+      PRODUCTS = catalogo.map((p, index) => ({
+        id: p.id,
+        name: p.nome,
+        category: p.categoria === 'Scrivania & Monitor' ? 'Scrivania' : p.categoria,
+        price: p.prezzo,
+        available: p.disponibile,
+        shortDesc: p.descrizione.length > 115 ? p.descrizione.slice(0, 112).trim() + '...' : p.descrizione,
+        fullDesc: p.descrizione,
+        specs: [
+          `Temperature disponibili: ${p.varianti?.temperaturaLuce?.join(', ') || 'Standard'}`,
+          `Finiture: ${p.varianti?.finituraScocca?.join(', ') || 'Standard'}`
+        ],
+        image: p.immagine && p.immagine.startsWith('http') ? p.immagine : `https://images.unsplash.com/photo-${[
+          '1593640408182-31c70c8268f5','1534073828943-f801091bb18c','1507473885765-e6ed057f782c','1513506003901-1e6a229e2d15','1558618666-fcd25c85cd64','1550745165-9bc0b252726f','1513694203232-719a280e022f','1540932239986-30128078f3c5','1586023492125-27b2c045efd7','1497366811353-6870744d04b2','1517999180364-4f3a6e2d0b9c','1493663284031-b7e3aefcae8e','1497366754035-f200968a6e72','1505693416388-ac5ce068fe85','1519710164239-da123dc03ef4','1487958449943-2429e8be8625','1494438639946-1ebd1d20bf85','1500530855697-b586d89ba3ee','1497366216548-37526070297c','1484154218962-a197022b5858'
+        ][index % 20]}?auto=format&fit=crop&w=800&q=80`
+      }));
+    }
 
     // --- HELPER PREZZI E QUANTITÀ ---
     function formatPrice(val) {
@@ -436,9 +453,9 @@
 
     // --- RENDER RISULTATI CONSULENTE AI ---
     let currentAiRecommendations = [
-      { id: 'arco-zero', match: 'Scelta Migliore • 98%', best: true },
-      { id: 'snodo-pro', match: '89% Affinità', best: false },
-      { id: 'clip-mag', match: '81% Affinità', best: false }
+      { id: 'lum-01', match: 'Scelta Migliore • 98%', best: true },
+      { id: 'lum-12', match: '89% Affinità', best: false },
+      { id: 'lum-04', match: '81% Affinità', best: false }
     ];
 
     function renderAiRecommendations() {
@@ -675,16 +692,16 @@
       if (lower.includes('gaming') || lower.includes('viola') || lower.includes('rgb')) {
         aiAdviceText.textContent = 'Per una postazione gaming immersiva senza affaticare gli occhi al buio, abbina una retroilluminazione RGB dietro il monitor (bias lighting) a pannelli modulari a parete e una barra asimmetrica per la tastiera.';
         currentAiRecommendations = [
-          { id: 'flux-strip', match: 'Scelta Migliore • 97%', best: true },
-          { id: 'hexa-panel', match: '92% Affinità', best: false },
-          { id: 'arco-zero', match: '84% Affinità', best: false }
+          { id: 'lum-14', match: 'Scelta Migliore • 97%', best: true },
+          { id: 'lum-03', match: '92% Affinità', best: false },
+          { id: 'lum-01', match: '84% Affinità', best: false }
         ];
       } else if (lower.includes('relax') || lower.includes('salotto') || lower.includes('calda')) {
         aiAdviceText.textContent = 'Per un\'atmosfera rilassante in salotto evita le luci dirette dall\'alto: scegli sorgenti calde intorno ai 2700K con diffusione morbida sulle pareti per favorire il riposo visivo serale.';
         currentAiRecommendations = [
-          { id: 'tramonto-90', match: 'Scelta Migliore • 96%', best: true },
-          { id: 'sfera-touch', match: '91% Affinità', best: false },
-          { id: 'velaria', match: '86% Affinità', best: false }
+          { id: 'lum-10', match: 'Scelta Migliore • 96%', best: true },
+          { id: 'lum-02', match: '91% Affinità', best: false },
+          { id: 'lum-08', match: '86% Affinità', best: false }
         ];
       } else {
         aiAdviceText.textContent = 'Per lunghe sessioni allo schermo serve una luce indiretta, mai in controluce: una barra LED asimmetrica illumina solo la scrivania eliminando i riflessi, e a 5000K riduce sensibilmente l\'affaticamento visivo.';
@@ -740,7 +757,11 @@
     window.addEventListener('touchend', () => { isDragging = false; });
 
     // --- INIZIALIZZAZIONE PAGINA ---
-    refreshAllUI();
+    loadCatalog().then(() => {
+      refreshAllUI();
+    }).catch(err => {
+      document.getElementById('catalogo').innerHTML = `<p class="error-msg">Errore caricamento catalogo: ${err.message}</p>`;
+    });
   </script>
 </body>
 </html>
