@@ -1197,4 +1197,48 @@ body {
   color: #F5F2EB;
   border-color: rgba(255, 255, 255, 0.3);
 }
+
+/* --- BOX CODICE SCONTO NEL CARRELLO --- */
+.promo-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.promo-eligibility-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #D6D0C4;
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+
+.promo-inline-link {
+  color: #F5B942;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.quick-promo-btn {
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #110F0D;
+  background: #F5B942;
+  border: none;
+  border-radius: 8px;
+  padding: 0.32rem 0.55rem;
+  cursor: pointer;
+}
+
+.quick-promo-btn.remove {
+  background: rgba(255, 255, 255, 0.1);
+  color: #D6D0C4;
+}
 }
