@@ -1097,4 +1097,416 @@ body {
   .search-bar {
     display: none;
   }
+
+  /* =========================================================
+   AREA UTENTE NAVBAR, PAGINA LOGIN & CODICE BENVENUTO10
+   ========================================================= */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nav-auth-area {
+  display: flex;
+  align-items: center;
+}
+
+.nav-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F5F2EB;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.nav-login-btn:hover {
+  border-color: #F5B942;
+  background: rgba(245, 185, 66, 0.1);
+}
+
+.nav-promo-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #110F0D;
+  background: #F5B942;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+}
+
+.nav-user-box {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.35rem 0.45rem 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+.nav-user-greeting {
+  font-size: 0.84rem;
+  color: #D6D0C4;
+}
+
+.nav-user-greeting strong {
+  color: #F5F2EB;
+}
+
+.nav-discount-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: #F5B942;
+  background: rgba(245, 185, 66, 0.14);
+  border: 1px solid rgba(245, 185, 66, 0.35);
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+
+.nav-discount-pill.used {
+  color: #9A9386;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-logout-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #B8B1A4;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-logout-btn:hover {
+  color: #F5F2EB;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* --- BOX CODICE SCONTO NEL CARRELLO --- */
+.promo-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.promo-eligibility-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: #D6D0C4;
+  margin-bottom: 0.6rem;
+  line-height: 1.4;
+}
+
+.promo-inline-link {
+  color: #F5B942;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.quick-promo-btn {
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #110F0D;
+  background: #F5B942;
+  border: none;
+  border-radius: 8px;
+  padding: 0.32rem 0.55rem;
+  cursor: pointer;
+}
+
+.quick-promo-btn.remove {
+  background: rgba(255, 255, 255, 0.1);
+  color: #D6D0C4;
+}
+
+.promo-input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.promo-input-row input {
+  flex: 1;
+  background: #110F0D;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  color: #F5F2EB;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+
+.promo-input-row input:focus {
+  outline: none;
+  border-color: #F5B942;
+}
+
+.promo-apply-btn {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+}
+
+.promo-feedback {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.promo-feedback.error {
+  color: #F87171;
+}
+
+.promo-feedback.success {
+  color: #4ADE80;
+}
+
+.cart-summary-row.discount-row {
+  color: #4ADE80;
+  font-weight: 600;
+}
+
+.mono-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+
+/* --- PAGINA DEDICATA LOGIN.HTML --- */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.08), transparent 55%), #110F0D;
+}
+
+.auth-navbar {
+  justify-content: space-between;
+}
+
+.auth-back-link {
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 0.5rem 0.95rem;
+}
+
+.auth-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: #181512;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.auth-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0.65rem 0 0.5rem;
+  color: #F5F2EB;
+}
+
+.auth-subtitle {
+  font-size: 0.92rem;
+  color: #A69F92;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+.promo-highlight-box {
+  background: rgba(245, 185, 66, 0.08);
+  border: 1px solid rgba(245, 185, 66, 0.3);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.35rem;
+}
+
+.promo-highlight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.promo-badge-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #F5B942;
+}
+
+.promo-code-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #110F0D;
+  background: #F5B942;
+  padding: 0.18rem 0.6rem;
+  border-radius: 8px;
+}
+
+.promo-highlight-box p {
+  font-size: 0.83rem;
+  color: #E6E0D4;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  background: #110F0D;
+  padding: 0.35rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 1.25rem;
+}
+
+.auth-tab {
+  background: transparent;
+  border: none;
+  color: #9A9386;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.62rem 0.5rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.auth-tab.active {
+  background: #221E1A;
+  color: #F5B942;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.auth-feedback {
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  font-size: 0.83rem;
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.auth-feedback.error {
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #FCA5A5;
+}
+
+.auth-feedback.success {
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  color: #86EFAC;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #D6D0C4;
+}
+
+.form-group input {
+  width: 100%;
+  background: #110F0D;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  color: #F5F2EB;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #F5B942;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  padding-right: 4.8rem;
+}
+
+.toggle-pass-btn {
+  position: absolute;
+  right: 0.65rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  color: #B8B1A4;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.toggle-pass-btn:hover {
+  color: #F5F2EB;
+}
+
+.auth-submit-btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.35rem;
+  padding: 0.85rem 1rem;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  .nav-discount-pill {
+    display: none;
+  }
+  .auth-card {
+    padding: 1.45rem;
+  }
+}
 }
