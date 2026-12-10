@@ -57,3 +57,42 @@ const LuminaAuth = (() => {
       ordersCount: Number(user.ordersCount || 0)
     }));
   }
+
+
+  async function register({ name, email, password }) {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (cleanName.length < 2) {
+      return { ok: false, error: 'Inserisci un nome valido (almeno 2 caratteri).' };
+    }
+    if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
+      return { ok: false, error: 'Inserisci un indirizzo email valido.' };
+    }
+    if (password.length < 6) {
+      return { ok: false, error: 'La password deve contenere almeno 6 caratteri.' };
+    }
+
+    const users = getUsers();
+    if (users.some(u => u.email === cleanEmail)) {
+      return { ok: false, error: 'Questa email è già registrata. Vai su Accedi.' };
+    }
+
+    const passwordHash = await hashPassword(password);
+    const newUser = {
+      id: 'usr_' + Date.now(),
+      name: cleanName,
+      email: cleanEmail,
+      passwordHash,
+      hasUsedDiscount: false,
+      ordersCount: 0,
+      createdAt: new Date().toISOString()
+    };
+
+    users.push(newUser);
+    saveUsers(users);
+    setCurrentUser(newUser);
+
+    return { ok: true, user: newUser };
+  }
+
