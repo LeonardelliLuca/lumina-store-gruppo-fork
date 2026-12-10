@@ -97,10 +97,24 @@ function saveCart(cartData) {
   localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartData));
 }
 
+// --- PERSISTENZA CARRELLO ---
+const CART_STORAGE_KEY = 'lumina_cart';
+
+function loadCart() {
+  try {
+    return JSON.parse(localStorage.getItem(CART_STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCart(cartData) {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartData));
+}
+
 // --- STATO APPLICAZIONE ---
-let PRODUCTS = [];
 let cart = loadCart();
-let appliedPromo = null; // Oggetto { code: 'BENVENUTO10', discountRate: 0.10 } se attivo
+let appliedPromo = null;
 let currentCategory = 'Tutte';
 let currentSort = 'default';
 let currentSearch = '';
