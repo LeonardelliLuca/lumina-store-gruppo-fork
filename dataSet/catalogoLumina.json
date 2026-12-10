@@ -1,0 +1,262 @@
+[
+  {
+    "id": "lum-01",
+    "nome": "Lumina Bar Pro",
+    "categoria": "Scrivania & Monitor",
+    "prezzo": 44.90,
+    "disponibile": true,
+    "descrizione": "Barra luminosa asimmetrica di precisione progettata per agganciarsi sopra qualsiasi monitor senza occupare spazio sulla scrivania. Il fascio ottico direzionato illumina esclusivamente l'area di lavoro ed elimina del tutto i riflessi sul display, prevenendo l'affaticamento oculare durante le maratone di coding o studio serale. Dotata di controller touch integrato per regolare con fluidità intensità e temperatura colore.",
+    "immagine": "img/lumina-bar-pro.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra", "5000K Focus"],
+      "finituraScocca": ["Nero Opaco", "Alluminio Spazzolato"]
+    }
+  },
+  {
+    "id": "lum-02",
+    "nome": "Aura Desk Halo",
+    "categoria": "Atmosfera",
+    "prezzo": 34.50,
+    "disponibile": true,
+    "descrizione": "Lampada ambientale minimalista dal profilo circolare con diffusione morbida e omogenea a 360 gradi. Progettata per ridurre il contrasto visivo tra lo schermo luminoso e la stanza buia, crea un'aura rilassante dietro il monitor o sul comodino. Include transizioni cromatiche graduali pensate per favorire il decompressione mentale a fine giornata.",
+    "immagine": "img/aura-desk-halo.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "RGBIC Dinamico"],
+      "finituraScocca": ["Nero Carbonio", "Bianco Lunare"]
+    }
+  },
+  {
+    "id": "lum-03",
+    "nome": "HexaGrid Wall Kit (3 Pannelli)",
+    "categoria": "Parete",
+    "prezzo": 59.90,
+    "disponibile": true,
+    "descrizione": "Sistema modulare composto da tre pannelli luminosi esagonali a connessione magnetica, espandibile fino a 15 unità. La superficie satinata diffonde la luce senza abbagliare, mentre il microfono ambientale integrato sincronizza le animazioni luminose con il ritmo della musica o dell'audio di gioco. Fissaggio rapido a parete senza fori tramite pad adesivi ad alta tenuta.",
+    "immagine": "img/hexagrid-wall.jpg",
+    "varianti": {
+      "temperaturaLuce": ["5000K Focus", "RGBIC Dinamico"],
+      "finituraScocca": ["Nero Opaco"]
+    }
+  },
+  {
+    "id": "lum-04",
+    "nome": "Nomad Clip Light",
+    "categoria": "Portatili",
+    "prezzo": 19.90,
+    "disponibile": true,
+    "descrizione": "Luce compatta e ultra-leggera con pinza rivestita in silicone antiscivolo, ideale per agganciarsi a laptop, libri o mensole in biblioteca e in viaggio. Il collo d'oca flessibile a 360 gradi orienta il fascio luminoso con precisione millimetrica senza disturbare chi ti siede accanto. Batteria ricaricabile via USB-C con autonomia fino a 12 ore consecutive.",
+    "immagine": "img/nomad-clip-light.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "5000K Focus"],
+      "finituraScocca": ["Grigio Siderale", "Nero Opaco"]
+    }
+  },
+  {
+    "id": "lum-05",
+    "nome": "Zenith Architect Lamp",
+    "categoria": "Scrivania & Monitor",
+    "prezzo": 68.00,
+    "disponibile": false,
+    "descrizione": "Lampada da scrivania professionale con doppio braccio snodato in lega d'alluminio aeronautico e morsetto salvaspazio da tavolo. Integra un sensore crepuscolare intelligente che rileva la luce naturale della stanza e adatta automaticamente la luminosità per mantenere costante il comfort visivo. Indice di resa cromatica CRI >95 per colori fedeli e zero sfarfallio.",
+    "immagine": "img/zenith-architect.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra", "5000K Focus"],
+      "finituraScocca": ["Nero Opaco", "Titanio"]
+    }
+  },
+  {
+    "id": "lum-06",
+    "nome": "Prism Corner Tower",
+    "categoria": "Atmosfera",
+    "prezzo": 54.90,
+    "disponibile": true,
+    "descrizione": "Piantana angolare minimalista alta 140 cm progettata per proiettare un fascio luminoso uniforme direttamente sulle pareti della stanza. Trasforma gli angoli spogli in punti focali architettonici che ampliano visivamente lo spazio della postazione. Controllabile tramite telecomando magnetico o app dedicata con oltre 40 scene luminose preimpostate.",
+    "immagine": "img/prism-corner-tower.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "RGBIC Dinamico"],
+      "finituraScocca": ["Nero Opaco", "Alluminio Spazzolato"]
+    }
+  },
+  {
+    "id": "lum-07",
+    "nome": "Lumina Bar Duo (Dual Monitor)",
+    "categoria": "Scrivania & Monitor",
+    "prezzo": 74.90,
+    "disponibile": true,
+    "descrizione": "Versione estesa da 75 cm studiata appositamente per postazioni multi-monitor o schermi ultrawide curvi fino a 49 pollici. Combina una luce frontale asimmetrica ad alta definizione per la tastiera con una retroilluminazione posteriore indipendente che attenua lo sforzo oculare notturno. Alimentazione singola tramite cavo USB-C intrecciato incluso.",
+    "immagine": "img/lumina-bar-duo.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra", "5000K Focus"],
+      "finituraScocca": ["Nero Carbonio"]
+    }
+  },
+  {
+    "id": "lum-08",
+    "nome": "BeamLine Wall Sconce",
+    "categoria": "Parete",
+    "prezzo": 42.00,
+    "disponibile": true,
+    "descrizione": "Applique lineare da parete dal design geometrico ultra-sottile che proietta contemporaneamente luce verso l'alto e verso il basso. Perfetta per incorniciare la zona scrivania o creare un'illuminazione indiretta dietro la testiera del letto senza affaticare la vista. Installazione versatile con collegamento a parete o cavo di alimentazione discreto.",
+    "immagine": "img/beamline-sconce.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra"],
+      "finituraScocca": ["Nero Opaco", "Bianco Lunare"]
+    }
+  },
+  {
+    "id": "lum-09",
+    "nome": "PocketGlow Magnetic Puck",
+    "categoria": "Portatili",
+    "prezzo": 14.90,
+    "disponibile": true,
+    "descrizione": "Punto luce tascabile dal diametro di soli 7 cm dotato di base magnetica ad alta potenza e dischetto metallico adesivo incluso. Si fissa ovunque in un istante: sotto le mensole, dentro gli armadi, sul case del PC o sul comodino. Il sensore di movimento integrato opzionale accende la luce automaticamente al passaggio della mano.",
+    "immagine": "img/pocketglow-puck.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "5000K Focus"],
+      "finituraScocca": ["Bianco Lunare", "Grigio Siderale"]
+    }
+  },
+  {
+    "id": "lum-10",
+    "nome": "Horizon Sunset Projector",
+    "categoria": "Atmosfera",
+    "prezzo": 29.90,
+    "disponibile": true,
+    "descrizione": "Proiettore ottico con lente in vetro borosilicato che riproduce sulla parete le sfumature calde e avvolgenti del tramonto naturale. Ideale per creare un'atmosfera rilassante durante le sessioni di lettura, lo yoga o le videochiamate serali con un'illuminazione morbida e cinematografica. Testa orientabile a 180 gradi su base pesante antiscivolo.",
+    "immagine": "img/horizon-sunset.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "RGBIC Dinamico"],
+      "finituraScocca": ["Nero Opaco", "Titanio"]
+    }
+  },
+  {
+    "id": "lum-11",
+    "nome": "NeonFlex Studio Strip (2m)",
+    "categoria": "Parete",
+    "prezzo": 38.50,
+    "disponibile": true,
+    "descrizione": "Striscia LED flessibile rivestita in silicone opaco ad alta densità che elimina l'effetto puntinato dei tradizionali LED. Consente di disegnare linee luminose fluide, onde o geometrie personalizzate direttamente sulla parete o lungo il profilo posteriore della scrivania. Include clip di fissaggio trasparenti e controller musicale integrato.",
+    "immagine": "img/neonflex-strip.jpg",
+    "varianti": {
+      "temperaturaLuce": ["4000K Neutra", "RGBIC Dinamico"],
+      "finituraScocca": ["Bianco Lunare"]
+    }
+  },
+  {
+    "id": "lum-12",
+    "nome": "FocusPod Task Lamp",
+    "categoria": "Scrivania & Monitor",
+    "prezzo": 49.50,
+    "disponibile": true,
+    "descrizione": "Lampada compatta da scrivania con timer Pomodoro luminoso integrato che pulsa delicatamente per segnalare le pause di riposo visivo ogni 25 o 50 minuti. La base integra una piastra di ricarica wireless Qi da 15W per tenere lo smartphone sempre carico e in ordine durante lo studio. Diffusore antiriflesso a micro-prismi certificato per il benessere oculare.",
+    "immagine": "img/focuspod-lamp.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra", "5000K Focus"],
+      "finituraScocca": ["Nero Opaco", "Bianco Lunare"]
+    }
+  },
+  {
+    "id": "lum-13",
+    "nome": "Lumina Lantern Go",
+    "categoria": "Portatili",
+    "prezzo": 32.00,
+    "disponibile": true,
+    "descrizione": "Lanterna contemporanea senza fili con maniglia pieghevole in alluminio satinato e regolazione continua della luminosità tramite ghiera rotativa superiore. Progettata per accompagnarti dalla scrivania al balcone o in terrazza grazie alla resistenza agli schizzi IP44. Offre fino a 18 ore di luce calda uniforme con una singola ricarica.",
+    "immagine": "img/lumina-lantern-go.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra"],
+      "finituraScocca": ["Alluminio Spazzolato", "Nero Carbonio"]
+    }
+  },
+  {
+    "id": "lum-14",
+    "nome": "ChromaSync Monitor Backlight",
+    "categoria": "Scrivania & Monitor",
+    "prezzo": 46.00,
+    "disponibile": true,
+    "descrizione": "Coppia di barre luminose posteriori da posizionare ai lati del monitor per estendere visivamente i colori dello schermo sulla parete retrostante. Riduce drasticamente l'affaticamento degli occhi al buio bilanciando la luminosità ambientale durante gaming, montaggio video o streaming. Compatibile con stand verticali o supporto adesivo VESA.",
+    "immagine": "img/chromasync-bars.jpg",
+    "varianti": {
+      "temperaturaLuce": ["5000K Focus", "RGBIC Dinamico"],
+      "finituraScocca": ["Nero Opaco"]
+    }
+  },
+  {
+    "id": "lum-15",
+    "nome": "Orbital Wall Moon",
+    "categoria": "Parete",
+    "prezzo": 64.00,
+    "disponibile": false,
+    "descrizione": "Lampada da parete circolare a effetto eclissi con disco centrale sospeso che nasconde completamente la sorgente luminosa. Emette un alone morbido e avvolgente perfetto per trasformare qualsiasi stanza in un rifugio silenzioso e privo di abbagliamenti. Controllo touch sfiorando direttamente il bordo metallico del disco.",
+    "immagine": "img/orbital-wall-moon.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra"],
+      "finituraScocca": ["Nero Carbonio", "Titanio"]
+    }
+  },
+  {
+    "id": "lum-16",
+    "nome": "BreatheZen Night Cube",
+    "categoria": "Atmosfera",
+    "prezzo": 27.90,
+    "disponibile": true,
+    "descrizione": "Cubo luminoso in vetro acidato progettato per guidare esercizi di respirazione e rilassamento visivo prima di dormire. Le pulsazioni luminose lente e graduali aiutano a rallentare il ritmo mentale dopo ore davanti a schermi ad alta frequenza. Dotato di modalità spegnimento automatico programmato a 15, 30 o 60 minuti.",
+    "immagine": "img/breathezen-cube.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "RGBIC Dinamico"],
+      "finituraScocca": ["Bianco Lunare", "Grigio Siderale"]
+    }
+  },
+  {
+    "id": "lum-17",
+    "nome": "FoldBlade Travel Lamp",
+    "categoria": "Portatili",
+    "prezzo": 24.90,
+    "disponibile": true,
+    "descrizione": "Lampada pieghevole ultra-piatta dal profilo di appena 1,2 cm da chiusa, pensata per entrare facilmente nella tasca dello zaino insieme al portatile. Una volta aperta, offre un'ampia superficie illuminante anti-sfarfallio ideale per lavorare in hotel, coworking o treno. Include display digitale integrato con orologio e indicatore di batteria residua.",
+    "immagine": "img/foldblade-travel.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra", "5000K Focus"],
+      "finituraScocca": ["Alluminio Spazzolato", "Nero Opaco"]
+    }
+  },
+  {
+    "id": "lum-18",
+    "nome": "KeyLight Stream Mini",
+    "categoria": "Scrivania & Monitor",
+    "prezzo": 52.00,
+    "disponibile": true,
+    "descrizione": "Pannello luminoso compatto da scrivania con diffusore multistrato studiato per garantire un'illuminazione naturale e priva di ombre durante videochiamate, lezioni online e streaming. La luce morbida non abbaglia nemmeno a distanza ravvicinata e mantiene l'incarnato naturale. Fornito con asta telescopica regolabile e snodo sferico a 360 gradi.",
+    "immagine": "img/keylight-stream-mini.jpg",
+    "varianti": {
+      "temperaturaLuce": ["4000K Neutra", "5000K Focus"],
+      "finituraScocca": ["Nero Opaco"]
+    }
+  },
+  {
+    "id": "lum-19",
+    "nome": "PixelMatrix Wall Frame",
+    "categoria": "Parete",
+    "prezzo": 79.00,
+    "disponibile": true,
+    "descrizione": "Cornice luminosa da parete con matrice LED a 256 pixel programmabili tramite app per mostrare pixel art minimalista, timer di concentrazione, meteo o visualizzatori audio. La griglia diffusore antiriflesso rende ogni pixel nitido ma riposante per la vista anche nelle sessioni notturne. Può essere appesa a muro o appoggiata sulla mensola.",
+    "immagine": "img/pixelmatrix-frame.jpg",
+    "varianti": {
+      "temperaturaLuce": ["5000K Focus", "RGBIC Dinamico"],
+      "finituraScocca": ["Nero Carbonio", "Bianco Lunare"]
+    }
+  },
+  {
+    "id": "lum-20",
+    "nome": "Solstice Glass Column",
+    "categoria": "Atmosfera",
+    "prezzo": 48.00,
+    "disponibile": true,
+    "descrizione": "Lampada cilindrica in vetro fumé con filamento LED verticale a bassa emissione di luce blu, creata per accompagnare le ore serali senza interferire con il ciclo naturale del sonno. La regolazione progressiva consente di passare da una luce d'accento discreta a un bagliore caldo e avvolgente per l'intera stanza.",
+    "immagine": "img/solstice-column.jpg",
+    "varianti": {
+      "temperaturaLuce": ["2700K Calda", "4000K Neutra"],
+      "finituraScocca": ["Titanio", "Nero Opaco"]
+    }
+  }
+]
