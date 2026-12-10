@@ -1241,4 +1241,55 @@ body {
   background: rgba(255, 255, 255, 0.1);
   color: #D6D0C4;
 }
+
+.promo-input-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.promo-input-row input {
+  flex: 1;
+  background: #110F0D;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  color: #F5F2EB;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+}
+
+.promo-input-row input:focus {
+  outline: none;
+  border-color: #F5B942;
+}
+
+.promo-apply-btn {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.82rem;
+}
+
+.promo-feedback {
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.promo-feedback.error {
+  color: #F87171;
+}
+
+.promo-feedback.success {
+  color: #4ADE80;
+}
+
+.cart-summary-row.discount-row {
+  color: #4ADE80;
+  font-weight: 600;
+}
+
+.mono-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
 }
