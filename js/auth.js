@@ -5,7 +5,6 @@ const LuminaAuth = (() => {
   const PENDING_PROMO_KEY = 'lumina_pending_promo';
   const VALID_PROMO_CODE = 'BENVENUTO10';
 
-  // Hashing SHA-256 nativo con fallback per apertura locale file://
   async function hashPassword(password) {
     if (window.crypto && window.crypto.subtle) {
       const encoder = new TextEncoder();
@@ -38,7 +37,6 @@ const LuminaAuth = (() => {
     try {
       const session = JSON.parse(localStorage.getItem(SESSION_KEY));
       if (!session || !session.email) return null;
-      // Sincronizza sempre con il record aggiornato in lumina_users
       const users = getUsers();
       return users.find(u => u.email === session.email) || null;
     } catch {
@@ -59,6 +57,7 @@ const LuminaAuth = (() => {
       ordersCount: Number(user.ordersCount || 0)
     }));
   }
+
 
   async function register({ name, email, password }) {
     const cleanName = name.trim();
@@ -96,6 +95,7 @@ const LuminaAuth = (() => {
 
     return { ok: true, user: newUser };
   }
+  
 
   async function login({ email, password }) {
     const cleanEmail = email.trim().toLowerCase();
@@ -121,6 +121,33 @@ const LuminaAuth = (() => {
     localStorage.removeItem(SESSION_KEY);
     localStorage.removeItem(PENDING_PROMO_KEY);
   }
+
+
+  async function login({ email, password }) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return { ok: false, error: 'Compila sia email che password.' };
+    }
+
+    const users = getUsers();
+    const passwordHash = await hashPassword(password);
+    const matchedUser = users.find(
+      u => u.email === cleanEmail && u.passwordHash === passwordHash
+    );
+
+    if (!matchedUser) {
+      return { ok: false, error: 'Email o password non corretti.' };
+    }
+
+    setCurrentUser(matchedUser);
+    return { ok: true, user: matchedUser };
+  }
+
+  function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(PENDING_PROMO_KEY);
+  }
+
 
   function canUseWelcomeDiscount(user = getCurrentUser()) {
     if (!user) return false;
@@ -160,7 +187,6 @@ const LuminaAuth = (() => {
     };
   }
 
-  // Segna completata la prima spesa dell'utente loggato (blocca riutilizzo futuro)
   function markFirstOrderCompleted() {
     const current = getCurrentUser();
     if (!current) return null;

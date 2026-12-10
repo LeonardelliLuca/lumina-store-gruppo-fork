@@ -21,7 +21,6 @@
       <input type="text" id="search-input" placeholder="Cerca una lampada... es. tramonto, hexa, barra LED" autocomplete="off">
     </div>
     <div class="navbar-actions">
-      <!-- Stato utente popolato dinamicamente da js/app.js -->
       <div id="nav-auth-area" class="nav-auth-area"></div>
 
       <button id="cart-toggle" class="cart-btn" aria-label="Apri carrello">
@@ -50,6 +49,9 @@
         <div class="ai-label"><span>✨</span> CONSULENTE LUMINA AI</div>
         <div class="ai-input-row">
           <input type="text" id="ai-prompt-input" placeholder="Descrivi di che luce hai bisogno..." autocomplete="off">
+          <button type="button" id="ai-voice-btn" class="mic-btn" title="Parla con Lumina AI" aria-label="Dettatura vocale">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          </button>
           <button id="ai-submit-btn" class="btn-amber">
             <span>✦</span> Chiedi a Lumina
           </button>
@@ -186,7 +188,6 @@
       <div id="cart-items-container" class="cart-items-list"></div>
 
       <div id="cart-footer" class="cart-footer hidden">
-        <!-- Box Codice Sconto -->
         <div class="promo-box">
           <div id="promo-eligibility-banner" class="promo-eligibility-banner"></div>
           <div class="promo-input-row">
@@ -243,6 +244,7 @@
   <!-- SCRIPT ESTERNI -->
   <script src="js/auth.js"></script>
   <script src="LuminAI/modelloAI.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
