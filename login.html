@@ -98,3 +98,118 @@
       </form>
     </section>
   </main>
+
+
+  <script src="js/auth.js"></script>
+  <script>
+    if (LuminaAuth.getCurrentUser()) {
+      window.location.href = 'index.html';
+    }
+
+    const tabs = document.querySelectorAll('.auth-tab');
+    const registerForm = document.getElementById('register-form');
+    const loginForm = document.getElementById('login-form');
+    const feedback = document.getElementById('auth-feedback');
+
+    function showFeedback(text, isSuccess = false) {
+      feedback.textContent = text;
+      feedback.classList.remove('hidden', 'error', 'success');
+      feedback.classList.add(isSuccess ? 'success' : 'error');
+    }
+
+    function clearFeedback() {
+      feedback.classList.add('hidden');
+      feedback.textContent = '';
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        clearFeedback();
+        tabs.forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+
+        const isRegister = tab.dataset.tab === 'register';
+        registerForm.classList.toggle('hidden', !isRegister);
+        loginForm.classList.toggle('hidden', isRegister);
+      });
+    });
+
+    document.querySelectorAll('.toggle-pass-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? 'Nascondi' : 'Mostra';
+      });
+    });
+
+    const regPassInput = document.getElementById('reg-password');
+    const strengthFill = document.getElementById('pass-strength-fill');
+    const strengthLabel = document.getElementById('pass-strength-label');
+
+    regPassInput.addEventListener('input', () => {
+      const val = regPassInput.value;
+      if (!val) {
+        strengthFill.style.width = '0%';
+        strengthLabel.textContent = 'Sicurezza password';
+        return;
+      }
+      let score = 0;
+      if (val.length >= 6) score += 35;
+      if (val.length >= 10) score += 25;
+      if (/[A-Z0-9]/.test(val)) score += 20;
+      if (/[^A-Za-z0-9]/.test(val)) score += 20;
+
+      strengthFill.style.width = score + '%';
+      if (score < 45) {
+        strengthFill.style.background = '#F87171';
+        strengthLabel.textContent = 'Password debole (min. 6 caratteri)';
+      } else if (score < 80) {
+        strengthFill.style.background = '#F5B942';
+        strengthLabel.textContent = 'Sicurezza media';
+      } else {
+        strengthFill.style.background = '#4ADE80';
+        strengthLabel.textContent = 'Password sicura';
+      }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearFeedback();
+      const res = await LuminaAuth.register({
+        name: document.getElementById('reg-name').value,
+        email: document.getElementById('reg-email').value,
+        password: regPassInput.value
+      });
+      if (!res.ok) {
+        showFeedback(res.error, false);
+        return;
+      }
+      if (!localStorage.getItem('lumina_pending_promo')) {
+        LuminaAuth.setPendingPromo('BENVENUTO10');
+      }
+      showFeedback(`Benvenuto ${res.user.name}! Reindirizzamento al catalogo...`, true);
+      setTimeout(() => { window.location.href = 'index.html'; }, 650);
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearFeedback();
+      const res = await LuminaAuth.login({
+        email: document.getElementById('login-email').value,
+        password: document.getElementById('login-password').value
+      });
+      if (!res.ok) {
+        showFeedback(res.error, false);
+        return;
+      }
+      showFeedback(`Bentornato ${res.user.name}! Accesso effettuato...`, true);
+      setTimeout(() => { window.location.href = 'index.html'; }, 600);
+    });
+  </script>
+</body>
+</html>
