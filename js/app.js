@@ -476,6 +476,13 @@ function resolveCatalogImage(p, index) {
   return `dataSet/img/Prodotto${number}.jpeg`;
 }
 
+function refreshAllUI() {
+  renderNavbarAuth();
+  renderCatalog();
+  renderAiRecommendations();
+  renderCart();
+}
+
 // --- DELEGA CLICK GLOBALI SU CARD, QUANTITÀ E CARRELLO ---
 document.addEventListener('click', (e) => {
   const addBtn = e.target.closest('[data-add-id]');
