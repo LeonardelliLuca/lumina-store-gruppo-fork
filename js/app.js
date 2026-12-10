@@ -826,3 +826,11 @@ function escapeHtml(value) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
   })[character]);
 }
+
+// --- CHIUSURA RAPIDA MODALE E CARRELLO CON TASTO ESC ---
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    modal.classList.add('hidden');
+    closeCart();
+  }
+});
