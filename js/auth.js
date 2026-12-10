@@ -20,3 +20,40 @@ const LuminaAuth = (() => {
     }
     return 'fallback_' + Math.abs(hash).toString(16);
   }
+
+  function getUsers() {
+    try {
+      return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+
+  function getCurrentUser() {
+    try {
+      const session = JSON.parse(localStorage.getItem(SESSION_KEY));
+      if (!session || !session.email) return null;
+      const users = getUsers();
+      return users.find(u => u.email === session.email) || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setCurrentUser(user) {
+    if (!user) {
+      localStorage.removeItem(SESSION_KEY);
+      return;
+    }
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      hasUsedDiscount: Boolean(user.hasUsedDiscount),
+      ordersCount: Number(user.ordersCount || 0)
+    }));
+  }
