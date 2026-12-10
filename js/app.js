@@ -230,10 +230,7 @@ function applyPromoCode(rawCode, openDrawerAfter = false) {
     return false;
   }
 
-  appliedPromo = {
-    code: result.code,
-    discountRate: result.discountRate
-  };
+  appliedPromo = { code: result.code, discountRate: result.discountRate };
   if (promoInput) promoInput.value = result.code;
   promoFeedback.classList.add('success');
   promoFeedback.textContent = result.message;
