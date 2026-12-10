@@ -381,13 +381,11 @@ function renderCart() {
     `;
   }).join('');
 
-  // Verifica che eventuale promo attiva sia ancora valida per l'utente corrente
   const user = LuminaAuth.getCurrentUser();
   if (appliedPromo && (!user || !LuminaAuth.canUseWelcomeDiscount(user))) {
     appliedPromo = null;
   }
 
-  // Banner informativo idoneità sconto primo ordine
   const banner = document.getElementById('promo-eligibility-banner');
   if (!user) {
     banner.innerHTML = `
@@ -420,7 +418,6 @@ function renderCart() {
     `;
   }
 
-  // Calcolo subtotale, sconto 10%, spedizione e totale finale
   const discountRow = document.getElementById('cart-discount-row');
   let discountAmount = 0;
 
@@ -579,7 +576,6 @@ document.getElementById('toast-open-cart').addEventListener('click', openCart);
 document.getElementById('cart-close-btn').addEventListener('click', closeCart);
 cartBackdrop.addEventListener('click', (e) => { if (e.target === cartBackdrop) closeCart(); });
 
-// Applicazione manuale codice promo nel carrello
 const promoInput = document.getElementById('promo-code-input');
 document.getElementById('promo-apply-btn').addEventListener('click', () => {
   applyPromoCode(promoInput.value);
@@ -602,7 +598,6 @@ document.getElementById('cart-checkout-btn').addEventListener('click', () => {
   const usedDiscountNow = Boolean(appliedPromo);
   const currentUser = LuminaAuth.getCurrentUser();
 
-  // Se l'utente è loggato, registra la prima spesa completata così BENVENUTO10 non è più riutilizzabile
   if (currentUser) {
     LuminaAuth.markFirstOrderCompleted();
   }
@@ -707,6 +702,74 @@ aiSubmitBtn.addEventListener('click', showAiAdvice);
 promptInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') showAiAdvice();
 });
+
+// --- INPUT VOCALE LUMINA AI (WEB SPEECH API) ---
+function setupVoiceInput() {
+  const voiceBtn = document.getElementById('ai-voice-btn');
+  if (!voiceBtn) return;
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    voiceBtn.classList.add('hidden');
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'it-IT';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  let isListening = false;
+
+  voiceBtn.addEventListener('click', () => {
+    if (isListening) {
+      recognition.stop();
+      return;
+    }
+    try {
+      recognition.start();
+    } catch {
+      isListening = false;
+      voiceBtn.classList.remove('is-listening');
+    }
+  });
+
+  recognition.onstart = () => {
+    isListening = true;
+    voiceBtn.classList.add('is-listening');
+    promptInput.placeholder = 'In ascolto... parla ora';
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = Array.from(event.results)
+      .map(result => result[0].transcript)
+      .join('');
+    promptInput.value = transcript;
+  };
+
+  recognition.onerror = (event) => {
+    if (event.error === 'aborted') return;
+    const messages = {
+      'not-allowed': 'Permesso microfono negato dal browser',
+      'service-not-allowed': 'Servizio vocale non consentito',
+      'no-speech': 'Nessuna voce rilevata, riprova',
+      'network': 'Connessione assente per il riconoscimento vocale'
+    };
+    showToast(messages[event.error] || 'Microfono non disponibile');
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    voiceBtn.classList.remove('is-listening');
+    promptInput.placeholder = 'Descrivi di che luce hai bisogno...';
+    if (promptInput.value.trim().length > 1) {
+      showAiAdvice();
+    }
+  };
+}
+
+setupVoiceInput();
 
 // --- SLIDER CONFRONTO LUCE HERO ---
 const slider = document.getElementById('light-comparison');
