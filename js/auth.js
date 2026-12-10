@@ -186,3 +186,47 @@ const LuminaAuth = (() => {
       message: 'Codice BENVENUTO10 applicato: -10% sul tuo primo ordine!'
     };
   }
+
+  function markFirstOrderCompleted() {
+    const current = getCurrentUser();
+    if (!current) return null;
+
+    const users = getUsers();
+    const idx = users.findIndex(u => u.email === current.email);
+    if (idx !== -1) {
+      users[idx].ordersCount = (users[idx].ordersCount || 0) + 1;
+      users[idx].hasUsedDiscount = true;
+      saveUsers(users);
+      setCurrentUser(users[idx]);
+      return users[idx];
+    }
+    return null;
+  }
+
+  function setPendingPromo(code) {
+    if (code) {
+      localStorage.setItem(PENDING_PROMO_KEY, code.trim().toUpperCase());
+    } else {
+      localStorage.removeItem(PENDING_PROMO_KEY);
+    }
+  }
+
+  function consumePendingPromo() {
+    const val = localStorage.getItem(PENDING_PROMO_KEY);
+    localStorage.removeItem(PENDING_PROMO_KEY);
+    return val;
+  }
+
+  return {
+    VALID_PROMO_CODE,
+    getCurrentUser,
+    register,
+    login,
+    logout,
+    canUseWelcomeDiscount,
+    validatePromoCode,
+    markFirstOrderCompleted,
+    setPendingPromo,
+    consumePendingPromo
+  };
+})();
