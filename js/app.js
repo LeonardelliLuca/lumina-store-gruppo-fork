@@ -1,3 +1,5 @@
+let PRODUCTS = [];
+
 // --- DATABASE LEGACY (non usato) ---
 const LEGACY_PRODUCTS = [
   {
@@ -81,21 +83,6 @@ const LEGACY_PRODUCTS = [
     image: 'https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=800&q=80'
   }
 ];
-
-// --- PERSISTENZA CARRELLO ---
-const CART_STORAGE_KEY = 'lumina_cart';
-
-function loadCart() {
-  try {
-    return JSON.parse(localStorage.getItem(CART_STORAGE_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveCart(cartData) {
-  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartData));
-}
 
 // --- PERSISTENZA CARRELLO ---
 const CART_STORAGE_KEY = 'lumina_cart';
@@ -758,6 +745,10 @@ window.addEventListener('touchend', () => { isDragging = false; });
 // --- INIZIALIZZAZIONE PAGINA + RIPRISTINO EVENTUALE CODICE BENVENUTO10 ---
 loadCatalog().then(() => {
   refreshAllUI();
+  const pendingPromo = LuminaAuth.consumePendingPromo();
+  if (pendingPromo && LuminaAuth.canUseWelcomeDiscount() && cart.length > 0) {
+    applyPromoCode(pendingPromo, true);
+  }
 }).catch(err => {
   document.getElementById('catalogo').innerHTML = `
     <div class="catalog-empty">
@@ -766,11 +757,6 @@ loadCatalog().then(() => {
     </div>
   `;
 });
-
-const pendingPromo = LuminaAuth.consumePendingPromo();
-if (pendingPromo && LuminaAuth.canUseWelcomeDiscount() && cart.length > 0) {
-  applyPromoCode(pendingPromo, true);
-}
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>'"]/g, character => ({
