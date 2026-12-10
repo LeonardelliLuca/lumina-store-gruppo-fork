@@ -52,24 +52,38 @@ async function chiediClassificaLumina(promptUtente) {
     throw new Error("Chiave API Groq non configurata.");
   }
 
-  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${GROQ_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: "openai/gpt-oss-20b",
-      temperature: 0.2,
-      max_tokens: 1024,
-      reasoning_effort: "low",
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: creaSystemPromptLumina() },
-        { role: "user", content: prompt }
-      ]
-    })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+  let response;
+  try {
+    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: "openai/gpt-oss-20b",
+        temperature: 0.2,
+        max_tokens: 640,
+        reasoning_effort: "low",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: creaSystemPromptLumina() },
+          { role: "user", content: prompt }
+        ]
+      })
+    });
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error("La richiesta a Groq ha impiegato troppo tempo. Riprova.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     const errore = await response.json().catch(() => ({}));
@@ -107,7 +121,10 @@ async function chiediClassificaLumina(promptUtente) {
         motivo
       };
     })
-    .filter(Boolean)
+    .filter((risultato, indice, lista) =>
+      risultato !== null &&
+      lista.findIndex(item => item !== null && item.lampada.id === risultato.lampada.id) === indice
+    )
     .slice(0, 3);
 
   if (risultati.length === 0) {
@@ -122,7 +139,17 @@ async function chiediClassificaLumina(promptUtente) {
   };
 }
 
+function impostaCatalogoLumina(catalogo) {
+  if (!Array.isArray(catalogo) || catalogo.length === 0) {
+    throw new Error("Il catalogo Lumina condiviso non è valido.");
+  }
+
+  catalogoLumina = catalogo;
+  catalogoPerAI = JSON.stringify(catalogoLumina.map(({ immagine, ...dati }) => dati));
+}
+
 window.LuminaAI = {
+  impostaCatalogo: impostaCatalogoLumina,
   caricaCatalogo: caricaCatalogoLumina,
   chiediClassifica: chiediClassificaLumina
 };

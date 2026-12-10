@@ -20,10 +20,15 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="text" id="search-input" placeholder="Cerca una lampada... es. tramonto, hexa, barra LED" autocomplete="off">
     </div>
-    <button id="cart-toggle" class="cart-btn" aria-label="Apri carrello">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-      <span id="cart-badge" class="cart-badge">0</span>
-    </button>
+
+    <div class="navbar-actions">
+      <div id="nav-auth-area" class="nav-auth-area"></div>
+
+      <button id="cart-toggle" class="cart-btn" aria-label="Apri carrello">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span id="cart-badge" class="cart-badge">0</span>
+      </button>
+    </div>
   </header>
 
   <!-- 2. HERO SECTION + CONSULENTE LUMINA AI -->
@@ -181,6 +186,23 @@
       <div id="cart-items-container" class="cart-items-list"></div>
 
       <div id="cart-footer" class="cart-footer hidden">
+        <div class="promo-box">
+          <div id="promo-eligibility-banner" class="promo-eligibility-banner"></div>
+          <div class="promo-input-row">
+            <input type="text" id="promo-code-input" placeholder="Codice sconto (es. BENVENUTO10)" autocomplete="off">
+            <button type="button" id="promo-apply-btn" class="btn-ghost promo-apply-btn">Applica</button>
+          </div>
+          <div id="promo-feedback" class="promo-feedback hidden"></div>
+        </div>
+
+        <div class="cart-summary-row">
+          <span>Subtotale</span>
+          <span id="cart-subtotal">€0.00</span>
+        </div>
+        <div id="cart-discount-row" class="cart-summary-row discount-row hidden">
+          <span>Sconto <strong class="mono-code">BENVENUTO10</strong> (-10%)</span>
+          <span id="cart-discount-amount">-€0.00</span>
+        </div>
         <div class="cart-summary-row">
           <span>Spedizione</span>
           <span id="cart-shipping">Gratuita</span>
@@ -218,9 +240,6 @@
   </footer>
 
   <!-- SCRIPT INTERAZIONI -->
-  <script>
-    window.LUMINA_GROQ_API_KEY = localStorage.getItem('lumina_groq_api_key') || '';
-  </script>
   <script src="LuminAI/modelloAI.js"></script>
   <script>
     // --- DATABASE PRODOTTI (legacy, sostituito dal catalogo JSON) ---
@@ -316,12 +335,16 @@
     let activeModalProduct = null;
     let modalSelectedQty = 1;
     let toastTimer = null;
+    let promoActive = false;
 
     async function loadCatalog() {
       const response = await fetch('dataSet/catalogoLumina.json');
       if (!response.ok) throw new Error(`Catalogo non disponibile (HTTP ${response.status})`);
 
       const catalogo = await response.json();
+      if (window.LuminaAI?.impostaCatalogo) {
+        window.LuminaAI.impostaCatalogo(catalogo);
+      }
       PRODUCTS = catalogo.map((p, index) => ({
         id: p.id,
         name: p.nome,
@@ -334,10 +357,14 @@
           `Temperature disponibili: ${p.varianti?.temperaturaLuce?.join(', ') || 'Standard'}`,
           `Finiture: ${p.varianti?.finituraScocca?.join(', ') || 'Standard'}`
         ],
-        image: p.immagine && p.immagine.startsWith('http') ? p.immagine : `https://images.unsplash.com/photo-${[
-          '1593640408182-31c70c8268f5','1534073828943-f801091bb18c','1507473885765-e6ed057f782c','1513506003901-1e6a229e2d15','1558618666-fcd25c85cd64','1550745165-9bc0b252726f','1513694203232-719a280e022f','1540932239986-30128078f3c5','1586023492125-27b2c045efd7','1497366811353-6870744d04b2','1517999180364-4f3a6e2d0b9c','1493663284031-b7e3aefcae8e','1497366754035-f200968a6e72','1505693416388-ac5ce068fe85','1519710164239-da123dc03ef4','1487958449943-2429e8be8625','1494438639946-1ebd1d20bf85','1500530855697-b586d89ba3ee','1497366216548-37526070297c','1484154218962-a197022b5858'
-        ][index % 20]}?auto=format&fit=crop&w=800&q=80`
+        image: resolveCatalogImage(p, index)
       }));
+    }
+
+    function resolveCatalogImage(p, index) {
+      if (typeof p.immagine === 'string' && p.immagine.startsWith('http')) return p.immagine;
+      const number = String(index + 1).padStart(2, '0');
+      return `dataSet/img/Prodotto${number}.jpeg`;
     }
 
     // --- HELPER PREZZI E QUANTITÀ ---
@@ -352,7 +379,7 @@
 
     function setCartQty(productId, newQty) {
       const product = PRODUCTS.find(p => p.id === productId);
-      if (!product) return;
+      if (!product || product.available === false) return;
 
       if (newQty <= 0) {
         cart = cart.filter(i => i.id !== productId);
@@ -387,13 +414,19 @@
     // --- RENDER CARD PRODOTTO ---
     function createProductCardHTML(product, badgeHTML = '') {
       const qty = getCartQty(product.id);
-      const actionControl = qty > 0
-        ? `<div class="qty-stepper" data-id="${product.id}">
-             <button type="button" class="qty-btn" data-action="dec" data-id="${product.id}" aria-label="Riduci quantità">−</button>
-             <span class="qty-val">${qty}</span>
-             <button type="button" class="qty-btn" data-action="inc" data-id="${product.id}" aria-label="Aumenta quantità">+</button>
-           </div>`
-        : `<button type="button" class="btn-add-circle" data-add-id="${product.id}" aria-label="Aggiungi ${product.name} al carrello">+</button>`;
+      const actionControl = !product.available
+        ? `<button type="button" class="btn-add-circle" disabled aria-label="${product.name} non disponibile">−</button>`
+        : qty > 0
+          ? `<div class="qty-stepper" data-id="${product.id}">
+               <button type="button" class="qty-btn" data-action="dec" data-id="${product.id}" aria-label="Riduci quantità">−</button>
+               <span class="qty-val">${qty}</span>
+               <button type="button" class="qty-btn" data-action="inc" data-id="${product.id}" aria-label="Aumenta quantità">+</button>
+             </div>`
+          : `<button type="button" class="btn-add-circle" data-add-id="${product.id}" aria-label="Aggiungi ${product.name} al carrello">+</button>`;
+
+      const stockHTML = product.available
+        ? '<span class="stock"><span class="dot-green"></span> Disponibile</span>'
+        : '<span class="stock unavailable"><span class="dot-red"></span> Non disponibile</span>';
 
       return `
         <article class="product-card" data-modal-open="${product.id}">
@@ -408,7 +441,7 @@
             <div class="card-footer">
               <div class="price-stock">
                 <span class="price">${formatPrice(product.price)}</span>
-                <span class="stock"><span class="dot-green"></span> Disponibile</span>
+                ${stockHTML}
               </div>
               ${actionControl}
             </div>
@@ -478,7 +511,7 @@
           ? `<span class="best-choice-badge">${rec.match}</span>`
           : `<span class="match-pill">${rec.match}</span>`;
         const reason = rec.reason
-          ? `<p class="card-desc ai-card-reason"><strong>Perché è adatta:</strong> ${rec.reason}</p>`
+          ? `<p class="card-desc ai-card-reason"><strong>Perché è adatta:</strong> ${escapeHtml(rec.reason)}</p>`
           : '';
         return createProductCardHTML(product, badge).replace(
           '<div class="card-footer">',
@@ -532,8 +565,15 @@
         `;
       }).join('');
 
-      document.getElementById('cart-total').textContent = formatPrice(subtotal);
-      document.getElementById('cart-shipping').textContent = subtotal >= 50 ? 'Gratuita' : '€4.90 (Gratis da €50)';
+      const shipping = subtotal >= 50 ? 0 : 4.90;
+      const discount = promoActive && subtotal >= 50 ? subtotal * 0.10 : 0;
+      const total = subtotal - discount + shipping;
+
+      document.getElementById('cart-subtotal').textContent = formatPrice(subtotal);
+      document.getElementById('cart-discount-amount').textContent = `-${formatPrice(discount)}`;
+      document.getElementById('cart-discount-row').classList.toggle('hidden', discount <= 0);
+      document.getElementById('cart-shipping').textContent = shipping === 0 ? 'Gratuita' : '€4.90 (Gratis da €50)';
+      document.getElementById('cart-total').textContent = formatPrice(total);
     }
 
     function refreshAllUI() {
@@ -630,6 +670,12 @@
       });
     });
 
+    // --- AREA AUTENTICAZIONE HEADER ---
+    const navAuthArea = document.getElementById('nav-auth-area');
+    if (navAuthArea) {
+      navAuthArea.innerHTML = '<span class="auth-status">Ospite</span>';
+    }
+
     // --- APERTURA / CHIUSURA CARRELLO ---
     const cartBackdrop = document.getElementById('cart-backdrop');
     function openCart() { cartBackdrop.classList.remove('hidden'); }
@@ -697,6 +743,12 @@
         promptInput.focus();
       });
     });
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>'"]/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      })[character]);
+    }
 
     async function showAiAdvice() {
       const query = promptInput.value.trim();
@@ -782,6 +834,28 @@
       refreshAllUI();
     }).catch(err => {
       document.getElementById('catalogo').innerHTML = `<p class="error-msg">Errore caricamento catalogo: ${err.message}</p>`;
+    });
+
+    document.getElementById('promo-apply-btn').addEventListener('click', () => {
+      const code = document.getElementById('promo-code-input').value.trim().toUpperCase();
+      const feedback = document.getElementById('promo-feedback');
+      const subtotal = cart.reduce((sum, item) => {
+        const product = PRODUCTS.find(p => p.id === item.id);
+        return sum + (product ? product.price * item.qty : 0);
+      }, 0);
+
+      feedback.classList.remove('hidden');
+      if (code !== 'BENVENUTO10') {
+        promoActive = false;
+        feedback.textContent = 'Codice sconto non valido.';
+      } else if (subtotal < 50) {
+        promoActive = false;
+        feedback.textContent = 'Il codice richiede un subtotale di almeno €50.';
+      } else {
+        promoActive = true;
+        feedback.textContent = 'Codice applicato: sconto del 10%.';
+      }
+      refreshAllUI();
     });
   </script>
 </body>
