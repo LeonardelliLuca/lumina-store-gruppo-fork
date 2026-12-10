@@ -2,7 +2,7 @@ let catalogo = [];
 let catalogoPerAI = "";
 
 async function caricaCatalogo() {
-  const response = await fetch("../dataSet/catalogoLumina.json");
+  const response = await fetch("lumina-store-gruppo2\\dataSet\\catalogoLumina.json");
   if (!response.ok) {
     throw new Error(`Impossibile caricare catalogoLumina.json (HTTP ${response.status})`);
   }
@@ -22,7 +22,7 @@ Analizza la richiesta dell'utente, confrontala con le descrizioni e i campi d'us
 
 REGOLE DI BASE:
 1. Usa ESCLUSIVAMENTE gli ID presenti nel CATALOGO DISPONIBILE. Non inventare mai dati.
-2. Escludi categoricamente i prodotti con "disponibile" uguale a false.
+2. Escludi categoricamente i prodotti con "stock" pari a 0 solo se il catalogo include questo campo.
 3. Se l'utente specifica un budget massimo, seleziona SOLO prodotti con prezzo <= al limite.
 4. Se la richiesta è vaga o un saluto, scegli i 3 prodotti più versatili del catalogo.
 5. Per ogni prodotto scrivi in "motivo" una sola frase completa, naturale e personalizzata sulla richiesta dell'utente; non usare elenchi, punti elenco o frasi telegrafiche. Spiega in modo esauriente perché quel prodotto risponde al caso specifico, collegando l'attività o l'ambiente descritto dall'utente alle caratteristiche reali del prodotto. Usa circa 35-50 parole e non inventare caratteristiche.
