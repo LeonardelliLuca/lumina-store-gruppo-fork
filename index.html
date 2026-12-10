@@ -219,6 +219,10 @@
 
   <!-- SCRIPT INTERAZIONI -->
   <script>
+    window.LUMINA_GROQ_API_KEY = localStorage.getItem('lumina_groq_api_key') || '';
+  </script>
+  <script src="LuminAI/modelloAI.js"></script>
+  <script>
     // --- DATABASE PRODOTTI (legacy, sostituito dal catalogo JSON) ---
     const LEGACY_PRODUCTS = [
       {
@@ -305,6 +309,13 @@
 
     // --- STATO APPLICAZIONE ---
     let PRODUCTS = [];
+    let cart = [];
+    let currentCategory = 'Tutte';
+    let currentSort = 'default';
+    let currentSearch = '';
+    let activeModalProduct = null;
+    let modalSelectedQty = 1;
+    let toastTimer = null;
 
     async function loadCatalog() {
       const response = await fetch('dataSet/catalogoLumina.json');
@@ -466,7 +477,13 @@
         const badge = rec.best
           ? `<span class="best-choice-badge">${rec.match}</span>`
           : `<span class="match-pill">${rec.match}</span>`;
-        return createProductCardHTML(product, badge);
+        const reason = rec.reason
+          ? `<p class="card-desc ai-card-reason"><strong>Perché è adatta:</strong> ${rec.reason}</p>`
+          : '';
+        return createProductCardHTML(product, badge).replace(
+          '<div class="card-footer">',
+          `${reason}<div class="card-footer">`
+        );
       }).join('');
     }
 
@@ -681,40 +698,44 @@
       });
     });
 
-    function showAiAdvice() {
+    async function showAiAdvice() {
       const query = promptInput.value.trim();
-      if (query === '') {
+      if (!query) {
         promptInput.focus();
         return;
       }
 
-      const lower = query.toLowerCase();
-      if (lower.includes('gaming') || lower.includes('viola') || lower.includes('rgb')) {
-        aiAdviceText.textContent = 'Per una postazione gaming immersiva senza affaticare gli occhi al buio, abbina una retroilluminazione RGB dietro il monitor (bias lighting) a pannelli modulari a parete e una barra asimmetrica per la tastiera.';
-        currentAiRecommendations = [
-          { id: 'lum-14', match: 'Scelta Migliore • 97%', best: true },
-          { id: 'lum-03', match: '92% Affinità', best: false },
-          { id: 'lum-01', match: '84% Affinità', best: false }
-        ];
-      } else if (lower.includes('relax') || lower.includes('salotto') || lower.includes('calda')) {
-        aiAdviceText.textContent = 'Per un\'atmosfera rilassante in salotto evita le luci dirette dall\'alto: scegli sorgenti calde intorno ai 2700K con diffusione morbida sulle pareti per favorire il riposo visivo serale.';
-        currentAiRecommendations = [
-          { id: 'lum-10', match: 'Scelta Migliore • 96%', best: true },
-          { id: 'lum-02', match: '91% Affinità', best: false },
-          { id: 'lum-08', match: '86% Affinità', best: false }
-        ];
-      } else {
-        aiAdviceText.textContent = 'Per lunghe sessioni allo schermo serve una luce indiretta, mai in controluce: una barra LED asimmetrica illumina solo la scrivania eliminando i riflessi, e a 5000K riduce sensibilmente l\'affaticamento visivo.';
-        currentAiRecommendations = [
-          { id: 'arco-zero', match: 'Scelta Migliore • 98%', best: true },
-          { id: 'snodo-pro', match: '89% Affinità', best: false },
-          { id: 'clip-mag', match: '81% Affinità', best: false }
-        ];
-      }
-
-      renderAiRecommendations();
+      aiSubmitBtn.disabled = true;
+      aiSubmitBtn.innerHTML = '<span>✦</span> Analizzo...';
+      aiAdviceText.textContent = 'Lumina AI sta confrontando la tua richiesta con il catalogo disponibile...';
       aiResultsSection.classList.remove('hidden');
-      aiResultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      try {
+        if (!window.LuminaAI) {
+          throw new Error('Modulo Lumina AI non caricato.');
+        }
+
+        const risultato = await window.LuminaAI.chiediClassifica(query);
+
+        aiAdviceText.textContent = risultato.consiglioGenerale;
+        currentAiRecommendations = risultato.top3.map((item, indice) => ({
+          id: item.lampada.id,
+          match: indice === 0
+            ? `Scelta Migliore • ${item.affinita}%`
+            : `${item.affinita}% Affinità`,
+          best: indice === 0,
+          reason: item.motivo
+        }));
+
+        renderAiRecommendations();
+        aiResultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (error) {
+        aiAdviceText.textContent = `Non è stato possibile ottenere la consulenza: ${error.message}`;
+        document.getElementById('ai-results-grid').innerHTML = '';
+      } finally {
+        aiSubmitBtn.disabled = false;
+        aiSubmitBtn.innerHTML = '<span>✦</span> Chiedi a Lumina';
+      }
     }
 
     aiSubmitBtn.addEventListener('click', showAiAdvice);
