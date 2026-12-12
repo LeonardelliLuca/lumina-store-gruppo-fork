@@ -244,14 +244,20 @@ body {
 }
 
 /* Visual Hero Destra + Slider Confronto Luce */
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
 .hero-image-card {
   position: relative;
   border-radius: 28px;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(245, 185, 66, 0.25);
   aspect-ratio: 1 / 1;
   background: #0D0B0A;
-  box-shadow: 0 0 90px rgba(245, 185, 66, 0.16);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 0 70px rgba(245, 185, 66, 0.14);
 }
 
 .hero-image-card img {
@@ -264,26 +270,56 @@ body {
 .tech-badge {
   position: absolute;
   z-index: 4;
-  background: rgba(17, 15, 13, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(17, 15, 13, 0.86);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
-  padding: 0.4rem 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.42rem 0.85rem;
   border-radius: 999px;
   pointer-events: none;
+  white-space: nowrap;
 }
 
 .tech-badge.top-left {
-  top: 1.2rem;
-  left: 1.2rem;
+  top: 1.15rem;
+  left: 1.15rem;
   color: var(--amber);
+  border-color: rgba(245, 185, 66, 0.42);
+}
+
+.tech-badge.bottom-left {
+  bottom: 1.15rem;
+  left: 1.15rem;
+}
+
+.tech-badge.top-right {
+  top: 1.15rem;
+  right: 1.15rem;
 }
 
 .tech-badge.bottom-right {
-  bottom: 1.2rem;
-  right: 1.2rem;
+  bottom: 1.15rem;
+  right: 1.15rem;
+}
+
+.badge-lumina-sub {
+  color: #FDE68A;
+  background: rgba(24, 19, 12, 0.88);
+  border-color: rgba(245, 185, 66, 0.28);
+}
+
+.badge-standard {
+  color: #93C5FD;
+  border-color: rgba(147, 197, 253, 0.3);
+}
+
+.badge-standard-sub {
+  color: #CBD5E1;
+  background: rgba(15, 23, 42, 0.82);
+  border-color: rgba(148, 163, 184, 0.25);
 }
 
 .comparison-slider {
@@ -306,22 +342,21 @@ body {
   pointer-events: none;
 }
 
+/* Destra: luce tradizionale con dominant blu, contrasto slavato e riverbero */
 .comp-standard img {
-  filter: brightness(0.68) contrast(0.86) saturate(0.4);
+  filter: brightness(0.72) contrast(0.82) saturate(0.45) hue-rotate(185deg);
 }
 
 .comp-standard::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(105, 155, 225, 0.22);
+  background:
+    radial-gradient(circle at 68% 40%, rgba(219, 234, 254, 0.42) 0%, rgba(96, 165, 250, 0.2) 38%, rgba(10, 15, 28, 0.48) 88%);
   pointer-events: none;
 }
 
-.badge-standard {
-  color: var(--text-muted);
-}
-
+/* Sinistra: illuminazione naturale Lumina ad alta resa cromatica */
 .comp-lumina {
   -webkit-clip-path: inset(0 50% 0 0);
   clip-path: inset(0 50% 0 0);
@@ -329,14 +364,15 @@ body {
 }
 
 .comp-lumina img {
-  filter: sepia(0.22) saturate(1.35) brightness(1.05) contrast(1.05);
+  filter: brightness(1.07) contrast(1.07) saturate(1.14);
 }
 
 .comp-lumina::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 55% 45%, rgba(245, 185, 66, 0.3), transparent 70%);
+  background:
+    radial-gradient(circle at 42% 38%, rgba(255, 214, 138, 0.24) 0%, rgba(245, 185, 66, 0.08) 52%, transparent 78%);
   pointer-events: none;
 }
 
@@ -346,8 +382,8 @@ body {
   bottom: 0;
   left: 50%;
   width: 2px;
-  background: var(--amber);
-  box-shadow: 0 0 14px rgba(245, 185, 66, 0.95);
+  background: linear-gradient(180deg, rgba(245, 185, 66, 0.4), #F5B942 25%, #FFFBEB 50%, #F5B942 75%, rgba(245, 185, 66, 0.4));
+  box-shadow: 0 0 18px rgba(245, 185, 66, 0.95);
   z-index: 5;
   transform: translateX(-50%);
   pointer-events: none;
@@ -358,16 +394,17 @@ body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: rgba(17, 15, 13, 0.94);
+  background: rgba(17, 15, 13, 0.92);
+  backdrop-filter: blur(8px);
   border: 2px solid var(--amber);
   color: var(--amber);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75), 0 0 16px rgba(245, 185, 66, 0.35);
   transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
 }
 
@@ -375,6 +412,23 @@ body {
   transform: translate(-50%, -50%) scale(1.08);
   background: var(--amber);
   color: #110F0D;
+}
+
+.comparison-caption {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.comparison-caption span {
+  color: var(--amber);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+}
+
+.comparison-caption strong {
+  color: var(--text-main);
+  font-weight: 600;
 }
 
 /* 3. SEZIONI & GRIGLIE CARD */
