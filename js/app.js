@@ -1,88 +1,39 @@
 let PRODUCTS = [];
 
-// --- DATABASE LEGACY (non usato) ---
-const LEGACY_PRODUCTS = [
-  {
-    id: 'arco-zero',
-    name: 'Arco Zero',
-    category: 'Scrivania',
-    price: 49.90,
-    shortDesc: 'Barra LED asimmetrica per monitor: zero riflessi, zero affaticamento.',
-    fullDesc: 'Barra LED asimmetrica che illumina solo la scrivania, mai lo schermo. Riduce l\'affaticamento visivo durante studio e lavoro notturno. Temperatura regolabile da 2700K a 6500K.',
-    specs: ['CRI > 95, flicker-free', 'Corpo in alluminio anodizzato', 'Alimentazione USB-C con dimmer touch'],
-    image: 'https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'snodo-pro',
-    name: 'Snodo Pro',
-    category: 'Scrivania',
-    price: 69.00,
-    shortDesc: 'Lampada snodabile a 360° in alluminio, luce dove ti serve.',
-    fullDesc: 'Braccio articolato di precisione in alluminio satinato con diffusore antiriflesso. Ideale per disegno, lettura tecnica e postazioni di lavoro minimali.',
-    specs: ['Snodo a 360° bilanciato', 'CRI > 95 ad alta fedeltà cromatica', '5 livelli di intensità e temperatura'],
-    image: 'https://images.unsplash.com/photo-1534073828943-f801091bb18c?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'tramonto-90',
-    name: 'Tramonto 90°',
-    category: 'Atmosfera',
-    price: 39.90,
-    shortDesc: 'Proietta un tramonto infinito sulla tua parete.',
-    fullDesc: 'Lente ottica in cristallo ad alta rifrazione con testa orientabile a 90° per trasformare qualsiasi stanza in un tramonto caldo e avvolgente.',
-    specs: ['Lente ottica HD anti-graffio', 'Rotazione libera 90° / 360°', 'Base appesantita in metallo nero'],
-    image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'sfera-touch',
-    name: 'Sfera Touch',
-    category: 'Atmosfera',
-    price: 59.00,
-    shortDesc: 'Sfera wireless touch in vetro satinato, 12 ore di autonomia.',
-    fullDesc: 'Diffusore sferico in vetro opalino soffiato. Si accende e regola con un semplice sfioramento sulla calotta superiore, senza cavi a vista.',
-    specs: ['Batteria ricaricabile fino a 12 ore', 'Controllo touch capacitivo', 'Vetro opalino antiriflesso'],
-    image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'flux-strip',
-    name: 'Flux Strip',
-    category: 'Atmosfera',
-    price: 24.90,
-    shortDesc: 'Striscia LED RGB 2 metri, bias lighting per il tuo setup.',
-    fullDesc: 'Striscia LED ad alta densità per retroilluminazione scrivania o monitor (bias lighting): aumenta il contrasto percepito e riduce lo stress oculare al buio.',
-    specs: ['16 milioni di colori + bianco caldo/freddo', 'Adesivo 3M ad alta tenuta', 'Sincronizzazione musicale e controller'],
-    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'hexa-panel',
-    name: 'Hexa Panel',
-    category: 'Parete',
-    price: 89.00,
-    shortDesc: '6 pannelli esagonali modulari touch-sensitive.',
-    fullDesc: 'Componi la tua geometria luminosa a parete. Ogni esagono reagisce al tocco e si collega magneticamente agli altri senza cavi visibili.',
-    specs: ['Kit da 6 moduli espandibili', 'Accensione touch per singolo pannello', 'Montaggio a parete senza fori'],
-    image: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'velaria',
-    name: 'Velaria',
-    category: 'Parete',
-    price: 74.50,
-    shortDesc: 'Applique a luce indiretta che dipinge la parete.',
-    fullDesc: 'Profilo architettonico ultrasottile che proietta un fascio morbido radente sul muro, creando profondità senza mai abbagliare.',
-    specs: ['Emissione indiretta 100% glare-free', 'Alluminio spazzolato opaco', 'Dimmerabile 2700K – 4000K'],
-    image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'clip-mag',
-    name: 'Clip Mag',
-    category: 'Portatili',
-    price: 19.90,
-    shortDesc: 'Mini luce magnetica da lettura, ricaricabile USB-C.',
-    fullDesc: 'Compatta e ultraleggera: si aggancia a libri, mensole, testiere del letto o laptop grazie alla clip rimovibile e alla base magnetica.',
-    specs: ['Peso piuma: solo 65g', 'Ricarica rapida USB-C', '3 temperature colore regolabili'],
-    image: 'https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=800&q=80'
-  }
-];
+// --- FAVICON AD ALTA NITIDEZZA NELLA SCHEDA DEL BROWSER ---
+function setupBrandFavicon() {
+  const link = document.getElementById('dynamic-favicon');
+  if (!link) return;
+
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#110F0D';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 64, 64, 14);
+    ctx.fill();
+
+    const sw = img.width * 0.52;
+    const sh = img.height * 0.52;
+    const sx = (img.width - sw) / 2;
+    const sy = img.height * 0.14;
+    ctx.drawImage(img, sx, sy, sw, sh, 6, 6, 52, 52);
+
+    link.href = canvas.toDataURL('image/png');
+  };
+  img.onerror = () => {
+    if (!img.dataset.fb) {
+      img.dataset.fb = '1';
+      img.src = 'dataSet/img/logo.jpg';
+    }
+  };
+  img.src = 'dataSet/img/logo.jpeg';
+}
+
+setupBrandFavicon();
 
 // --- PERSISTENZA CARRELLO ---
 const CART_STORAGE_KEY = 'lumina_cart';
@@ -123,6 +74,8 @@ function setCartQty(productId, newQty) {
   const product = PRODUCTS.find(p => p.id === productId);
   if (!product || product.available === false) return;
 
+  const wasEmpty = cart.length === 0;
+
   if (newQty <= 0) {
     cart = cart.filter(i => i.id !== productId);
   } else {
@@ -134,6 +87,14 @@ function setCartQty(productId, newQty) {
     }
   }
   saveCart(cart);
+
+  if (wasEmpty && cart.length > 0 && !appliedPromo) {
+    const pendingPromo = LuminaAuth.consumePendingPromo();
+    if (pendingPromo && LuminaAuth.canUseWelcomeDiscount()) {
+      applyPromoCode(pendingPromo, false);
+    }
+  }
+
   refreshAllUI();
 }
 
@@ -152,6 +113,56 @@ function showToast(message) {
   toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+// --- BOTTONE FISSO IN BASSO A DESTRA PER SCONTO 10% ---
+function updateFloatingPromoButton() {
+  const btn = document.getElementById('floating-promo-btn');
+  const label = document.getElementById('floating-promo-label');
+  if (!btn || !label) return;
+
+  const user = LuminaAuth.getCurrentUser();
+  if (user && !LuminaAuth.canUseWelcomeDiscount(user)) {
+    btn.classList.add('hidden');
+    return;
+  }
+
+  btn.classList.remove('hidden');
+  if (appliedPromo) {
+    label.textContent = 'BENVENUTO10 Attivo';
+  } else if (user) {
+    label.textContent = 'Attiva -10%';
+  } else {
+    label.textContent = 'Sconto Benvenuto';
+  }
+}
+
+function setupFloatingPromoButton() {
+  const btn = document.getElementById('floating-promo-btn');
+  if (!btn) return;
+
+  btn.addEventListener('click', () => {
+    const user = LuminaAuth.getCurrentUser();
+
+    if (!user) {
+      LuminaAuth.setPendingPromo('BENVENUTO10');
+      window.location.href = 'login.html';
+      return;
+    }
+
+    if (!LuminaAuth.canUseWelcomeDiscount(user)) {
+      updateFloatingPromoButton();
+      return;
+    }
+
+    if (cart.length > 0) {
+      applyPromoCode('BENVENUTO10', true);
+    } else {
+      LuminaAuth.setPendingPromo('BENVENUTO10');
+      showToast('Codice BENVENUTO10 pronto! Aggiungi una lampada per il -10%');
+      document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
 }
 
 // --- NAVBAR UTENTE LOGGATO / OSPITE ---
@@ -214,6 +225,7 @@ function applyPromoCode(rawCode, openDrawerAfter = false) {
       promoFeedback.textContent = result.message;
     }
     renderCart();
+    updateFloatingPromoButton();
     return false;
   }
 
@@ -223,6 +235,7 @@ function applyPromoCode(rawCode, openDrawerAfter = false) {
   promoFeedback.textContent = result.message;
 
   renderCart();
+  updateFloatingPromoButton();
   if (openDrawerAfter) openCart();
   return true;
 }
@@ -266,17 +279,14 @@ function createProductCardHTML(product, badgeHTML = '') {
   `;
 }
 
-// --- RENDER CATALOGO CON FILTRI + RICERCA + ORDINAMENTO ---
+// --- RENDER CATALOGO CON FILTRI + RICERCA PER NOME + ORDINAMENTO ---
 function renderCatalog() {
   const grid = document.getElementById('product-grid');
   const query = currentSearch.trim().toLowerCase();
 
   let filtered = PRODUCTS.filter(p => {
     const matchesCat = currentCategory === 'Tutte' || p.category.toLowerCase() === currentCategory.toLowerCase();
-    const matchesSearch = !query ||
-      p.name.toLowerCase().includes(query) ||
-      p.shortDesc.toLowerCase().includes(query) ||
-      p.category.toLowerCase().includes(query);
+    const matchesSearch = !query || p.name.toLowerCase().includes(query);
     return matchesCat && matchesSearch;
   });
 
@@ -290,7 +300,7 @@ function renderCatalog() {
     grid.innerHTML = `
       <div class="catalog-empty">
         <h3>Nessuna lampada trovata</h3>
-        <p>Prova a cercare un altro nome oppure reimposta i filtri attivi.</p>
+        <p>Nessuna lampada nel catalogo contiene "${escapeHtml(currentSearch.trim())}" nel nome.</p>
         <button type="button" class="btn-amber" id="reset-filters-btn">Mostra tutte le lampade</button>
       </div>
     `;
@@ -410,6 +420,7 @@ function renderCart() {
         document.getElementById('promo-code-input').value = '';
         document.getElementById('promo-feedback').classList.add('hidden');
         renderCart();
+        updateFloatingPromoButton();
       });
     }
   } else {
@@ -476,6 +487,7 @@ function refreshAllUI() {
   renderCatalog();
   renderAiRecommendations();
   renderCart();
+  updateFloatingPromoButton();
 }
 
 // --- DELEGA CLICK GLOBALI SU CARD, QUANTITÀ E CARRELLO ---
@@ -770,40 +782,65 @@ function setupVoiceInput() {
 }
 
 setupVoiceInput();
+setupFloatingPromoButton();
 
-// --- SLIDER CONFRONTO LUCE HERO ---
-const slider = document.getElementById('light-comparison');
-const luminaLayer = document.getElementById('comp-lumina-layer');
-const divider = document.getElementById('comp-divider');
-let isDragging = false;
+// --- SLIDER COMPARATIVO REALISTICO NELLA HERO (LAMPADA ARCO ZERO) ---
+function setupHeroComparisonSlider() {
+  const card = document.getElementById('hero-compare-card');
+  if (!card) return;
 
-function updateSliderPosition(clientX) {
-  const rect = slider.getBoundingClientRect();
-  let percent = ((clientX - rect.left) / rect.width) * 100;
-  percent = Math.max(4, Math.min(96, percent));
-  const clipValue = `inset(0 ${100 - percent}% 0 0)`;
-  luminaLayer.style.clipPath = clipValue;
-  luminaLayer.style.webkitClipPath = clipValue;
-  divider.style.left = `${percent}%`;
+  let currentPercent = 52;
+  let isDragging = false;
+
+  function setPosition(percent) {
+    currentPercent = Math.max(4, Math.min(96, percent));
+    card.style.setProperty('--compare-pos', `${currentPercent.toFixed(2)}%`);
+    card.setAttribute('aria-valuenow', String(Math.round(currentPercent)));
+  }
+
+  function updateFromClientX(clientX) {
+    const rect = card.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = ((clientX - rect.left) / rect.width) * 100;
+    setPosition(ratio);
+  }
+
+  card.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    card.classList.add('is-dragging');
+    card.setPointerCapture(e.pointerId);
+    updateFromClientX(e.clientX);
+  });
+
+  card.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    updateFromClientX(e.clientX);
+  });
+
+  function stopDragging(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    card.classList.remove('is-dragging');
+    if (e && card.hasPointerCapture(e.pointerId)) {
+      card.releasePointerCapture(e.pointerId);
+    }
+  }
+
+  card.addEventListener('pointerup', stopDragging);
+  card.addEventListener('pointercancel', stopDragging);
+
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setPosition(currentPercent - 4);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setPosition(currentPercent + 4);
+    }
+  });
 }
 
-slider.addEventListener('mousedown', (e) => {
-  isDragging = true;
-  updateSliderPosition(e.clientX);
-});
-window.addEventListener('mousemove', (e) => {
-  if (isDragging) updateSliderPosition(e.clientX);
-});
-window.addEventListener('mouseup', () => { isDragging = false; });
-
-slider.addEventListener('touchstart', (e) => {
-  isDragging = true;
-  updateSliderPosition(e.touches[0].clientX);
-}, { passive: true });
-window.addEventListener('touchmove', (e) => {
-  if (isDragging) updateSliderPosition(e.touches[0].clientX);
-}, { passive: true });
-window.addEventListener('touchend', () => { isDragging = false; });
+setupHeroComparisonSlider();
 
 // --- INIZIALIZZAZIONE PAGINA + RIPRISTINO EVENTUALE CODICE BENVENUTO10 ---
 loadCatalog().then(() => {
