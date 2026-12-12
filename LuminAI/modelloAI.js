@@ -1,8 +1,6 @@
 let catalogoLumina = [];
 let catalogoPerAI = "";
 
-const GROQ_API_KEY = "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";
-
 async function caricaCatalogoLumina() {
   const response = await fetch("./dataSet/catalogoLumina.json", { cache: "no-store" });
   if (!response.ok) {
@@ -48,21 +46,16 @@ async function chiediClassificaLumina(promptUtente) {
 
   if (catalogoLumina.length === 0) await caricaCatalogoLumina();
 
-  if (!GROQ_API_KEY) {
-    throw new Error("Chiave API Groq non configurata.");
-  }
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
 
   let response;
   try {
-    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    response = await fetch("/.netlify/functions/ai", {
       method: "POST",
       signal: controller.signal,
       headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${GROQ_API_KEY}`
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         model: "openai/gpt-oss-20b",
@@ -87,7 +80,10 @@ async function chiediClassificaLumina(promptUtente) {
 
   if (!response.ok) {
     const errore = await response.json().catch(() => ({}));
-    throw new Error(errore.error?.message || `Errore Groq HTTP ${response.status}`);
+    const messaggioErrore = typeof errore.error === "string"
+      ? errore.error
+      : errore.error?.message;
+    throw new Error(messaggioErrore || `Errore Groq HTTP ${response.status}`);
   }
 
   const dati = await response.json();
